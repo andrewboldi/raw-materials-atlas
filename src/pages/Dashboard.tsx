@@ -1,0 +1,107 @@
+import { useMemo } from "react";
+import { useAppStore } from "../store";
+import {
+  categoryColumn,
+  COLUMN_HEADERS,
+  type ColumnGroup,
+  type MaterialView,
+} from "../types";
+import { MaterialRow } from "../components/MaterialRow";
+import { TagFilter } from "../components/TagFilter";
+import { RefreshButton } from "../components/RefreshButton";
+
+export function Dashboard() {
+  const materials = useAppStore((s) => s.materials);
+  const activeTagFilters = useAppStore((s) => s.activeTagFilters);
+
+  const filtered = useMemo(() => {
+    if (activeTagFilters.size === 0) return materials;
+    return materials.filter((mv) =>
+      mv.tags.some((t) => activeTagFilters.has(t)),
+    );
+  }, [materials, activeTagFilters]);
+
+  const columns = useMemo(() => {
+    const cols: Record<ColumnGroup, MaterialView[]> = { 0: [], 1: [], 2: [] };
+    for (const mv of filtered) {
+      const col = categoryColumn(mv.material.category);
+      cols[col].push(mv);
+    }
+    return cols;
+  }, [filtered]);
+
+  return (
+    <>
+      <header className="flex items-center justify-between px-4 py-2 border-b border-border shrink-0">
+        <h1 className="text-lg font-semibold tracking-tight">
+          Raw Materials Atlas
+        </h1>
+        <div className="flex items-center gap-3">
+          <TagFilter />
+          <RefreshButton />
+        </div>
+      </header>
+
+      <div className="flex-1 grid grid-cols-3 gap-0 min-h-0">
+        {([0, 1, 2] as ColumnGroup[]).map((col) => (
+          <div
+            key={col}
+            className={`flex flex-col min-h-0 ${col < 2 ? "border-r border-border" : ""}`}
+          >
+            <div className="px-3 py-1.5 text-xxs font-semibold uppercase tracking-widest text-muted bg-surface border-b border-border shrink-0">
+              {COLUMN_HEADERS[col]}
+            </div>
+
+            <div className="flex-1 overflow-y-auto">
+              <table className="w-full text-xs">
+                <thead className="sticky top-0 bg-surface-2 z-10">
+                  <tr className="text-left text-xxs text-muted uppercase tracking-wider">
+                    <th className="pl-3 pr-1 py-1 font-medium">Material</th>
+                    <th className="px-1 py-1 font-medium text-right">Price</th>
+                    <th className="px-1 py-1 font-medium text-right">Unit</th>
+                    <th className="pr-3 pl-1 py-1 font-medium text-right">Δ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {columns[col].map((mv) => (
+                    <MaterialRow key={mv.material.id} view={mv} />
+                  ))}
+                  {columns[col].length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="py-8 text-center text-muted text-xxs"
+                      >
+                        No materials in this column
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <footer className="flex items-center justify-between px-4 py-1 border-t border-border text-xxs text-muted shrink-0">
+        <span>
+          {filtered.length} material{filtered.length !== 1 ? "s" : ""}
+          {activeTagFilters.size > 0 &&
+            ` (filtered from ${materials.length})`}
+        </span>
+        <LastRefreshLabel />
+      </footer>
+    </>
+  );
+}
+
+function LastRefreshLabel() {
+  const summary = useAppStore((s) => s.lastRefreshSummary);
+  if (!summary) return <span>No refresh yet</span>;
+  const t = new Date(summary.finished_at);
+  return (
+    <span>
+      Last refresh: {t.toLocaleTimeString()} — {summary.ok}/{summary.total} ok
+    </span>
+  );
+}

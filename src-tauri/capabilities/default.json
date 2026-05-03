@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capabilities granted to the main window: open external supplier URLs.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "shell:allow-open",
+      "allow": [
+        { "name": "open-https", "cmd": { "args": ["https://**"] } },
+        { "name": "open-http", "cmd": { "args": ["http://**"] } }
+      ]
+    }
+  ]
+}
