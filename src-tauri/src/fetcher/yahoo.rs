@@ -49,6 +49,7 @@ struct ChartResult {
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 struct ChartMeta {
     currency: Option<String>,
     symbol: String,

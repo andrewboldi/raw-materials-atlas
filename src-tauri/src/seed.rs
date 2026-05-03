@@ -173,6 +173,7 @@ fn apply_seed_data(db: &Db, seed: &SeedFile) -> Result<SeedSummary> {
     for tag in &seed.tags {
         db.upsert_tag(tag)?;
     }
+    let mut tag_links = 0usize;
     for sm in &seed.materials {
         let category = Category::from_str(&sm.category)
             .ok_or_else(|| Error::Config(format!("unknown category {}", sm.category)))?;
@@ -198,9 +199,9 @@ fn apply_seed_data(db: &Db, seed: &SeedFile) -> Result<SeedSummary> {
         db.upsert_material(&m)?;
         if !sm.tags.is_empty() {
             db.set_material_tags(&sm.id, &sm.tags)?;
+            tag_links += sm.tags.len();
         }
     }
-    let mut tag_links = 0usize;
     for link in &seed.material_tags {
         db.set_material_tags(&link.material_id, &link.tags)?;
         tag_links += link.tags.len();

@@ -23,7 +23,7 @@ const STALE_THRESHOLD_SECS: i64 = 23 * 60 * 60; // 23 h
 /// The task respects `AppState::refresh_lock` so it won't collide with
 /// manual refreshes triggered by the user.
 pub fn spawn_background_refresh(state: Arc<AppState>) {
-    tokio::spawn(async move {
+    tauri::async_runtime::spawn(async move {
         // Initial startup check — small delay to let the window render first.
         tokio::time::sleep(Duration::from_secs(3)).await;
         run_if_stale(&state).await;
