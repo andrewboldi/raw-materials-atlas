@@ -13,6 +13,12 @@ import { RefreshButton } from "../components/RefreshButton";
 export function Dashboard() {
   const materials = useAppStore((s) => s.materials);
   const activeTagFilters = useAppStore((s) => s.activeTagFilters);
+  const isRefreshing = useAppStore((s) => s.isRefreshing);
+
+  const pricedCount = useMemo(
+    () => materials.filter((m) => m.current_price !== null).length,
+    [materials],
+  );
 
   const filtered = useMemo(() => {
     if (activeTagFilters.size === 0) return materials;
@@ -41,6 +47,12 @@ export function Dashboard() {
           <RefreshButton />
         </div>
       </header>
+
+      {isRefreshing && pricedCount < materials.length && (
+        <div className="px-4 py-1.5 bg-surface-2 border-b border-border text-xs text-muted shrink-0">
+          Loading prices… {pricedCount}/{materials.length} loaded
+        </div>
+      )}
 
       <div className="flex-1 grid grid-cols-3 gap-0 min-h-0">
         {([0, 1, 2] as ColumnGroup[]).map((col) => (

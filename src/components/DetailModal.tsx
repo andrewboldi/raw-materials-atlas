@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { open } from "@tauri-apps/plugin-shell";
 import { useAppStore } from "../store";
 import { getMaterialDetail } from "../api";
 import {
@@ -209,14 +210,12 @@ function DetailContent({
                       : "—"}
                   </td>
                   <td className="py-1 text-right">
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-400 hover:text-blue-300 text-xxs"
+                    <button
+                      onClick={() => open(s.url)}
+                      className="text-blue-400 hover:text-blue-300 text-xxs cursor-pointer"
                     >
                       Visit →
-                    </a>
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -244,14 +243,12 @@ function DetailContent({
                   </span>
                 )}
                 {u.reference_url && (
-                  <a
-                    href={u.reference_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-400 hover:text-blue-300 text-xxs"
+                  <button
+                    onClick={() => open(u.reference_url!)}
+                    className="text-blue-400 hover:text-blue-300 text-xxs cursor-pointer"
                   >
                     ref
-                  </a>
+                  </button>
                 )}
               </li>
             ))}

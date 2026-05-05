@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { open } from "@tauri-apps/plugin-shell";
 import { readKnowledgeSheet } from "../api";
 
 interface Props {
@@ -91,7 +92,19 @@ export function KnowledgeSheet({ knowledgePath }: Props) {
             Knowledge Sheet
           </h3>
           <div className="prose prose-invert prose-sm max-w-none text-ink-dim">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                a: ({ href, children }: ComponentProps<"a">) => (
+                  <button
+                    onClick={() => { if (href) open(href); }}
+                    className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
+                  >
+                    {children}
+                  </button>
+                ),
+              }}
+            >
               {sheet.body}
             </ReactMarkdown>
           </div>
