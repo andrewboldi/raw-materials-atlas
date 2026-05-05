@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { useAppStore } from "../store";
+import { useNavigate } from "react-router-dom";
 import {
   classifyZ,
   formatChangePct,
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export const MaterialRow = memo(function MaterialRow({ view }: Props) {
-  const selectMaterial = useAppStore((s) => s.selectMaterial);
+  const navigate = useNavigate();
   const z = classifyZ(view.z_score_1y);
   const bgClass = Z_COLORS[z];
   const changePct = formatChangePct(view.change_pct_1d);
@@ -28,7 +28,7 @@ export const MaterialRow = memo(function MaterialRow({ view }: Props) {
   return (
     <tr
       className={`${bgClass} hover:bg-surface-2 cursor-pointer transition-colors border-b border-border/50`}
-      onClick={() => selectMaterial(view.material.id)}
+      onClick={() => navigate(`/material/${view.material.id}`)}
       title={`${view.material.name} — Z-score: ${view.z_score_1y?.toFixed(2) ?? "N/A"}`}
     >
       <td className="pl-3 pr-1 py-[3px] truncate max-w-[140px] font-medium">

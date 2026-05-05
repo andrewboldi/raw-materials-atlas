@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path d="M60,150 L60,80 L100,50 L140,80 L140,150 Z" fill="none" stroke="#d4d4d4" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="60" y1="80" x2="140" y2="80" stroke="#d4d4d4" stroke-width="2"/>
+  <line x1="100" y1="50" x2="100" y2="80" stroke="#d4d4d4" stroke-width="2"/>
+  <line x1="100" y1="80" x2="100" y2="150" stroke="#d4d4d4" stroke-width="2" opacity="0.4"/>
+</svg>

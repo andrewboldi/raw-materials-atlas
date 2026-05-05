@@ -4,18 +4,20 @@ import { useAppStore } from "./store";
 import { Dashboard } from "./pages/Dashboard";
 import { BomTemplates } from "./pages/BomTemplates";
 import { Catalog } from "./pages/Catalog";
-import { DetailModal } from "./components/DetailModal";
+import { MaterialDetail } from "./pages/MaterialDetail";
+import { CategoryView } from "./pages/CategoryView";
+import { SearchBar } from "./components/SearchBar";
 
 const navLinks = [
   { to: "/", label: "Dashboard" },
+  { to: "/category/metals", label: "Browse" },
   { to: "/bom", label: "BOMs" },
-  { to: "/catalog", label: "Catalog" },
+  { to: "/admin", label: "Admin" },
 ] as const;
 
 export function App() {
   const loadMaterials = useAppStore((s) => s.loadMaterials);
   const loadTags = useAppStore((s) => s.loadTags);
-  const selectedId = useAppStore((s) => s.selectedMaterialId);
 
   useEffect(() => {
     loadTags();
@@ -41,15 +43,18 @@ export function App() {
             {link.label}
           </NavLink>
         ))}
+        <div className="flex-1" />
+        <SearchBar />
       </nav>
       <div className="flex-1 overflow-hidden">
         <Routes>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/category/:cat" element={<CategoryView />} />
+          <Route path="/material/:id" element={<MaterialDetail />} />
           <Route path="/bom" element={<BomTemplates />} />
-          <Route path="/catalog" element={<Catalog />} />
+          <Route path="/admin" element={<Catalog />} />
         </Routes>
       </div>
-      {selectedId && <DetailModal materialId={selectedId} />}
     </div>
   );
 }

@@ -44,6 +44,9 @@ function emptyMaterial(): Material {
     is_active: true,
     display_order: 0,
     unit_multiplier: 1.0,
+    image_path: null,
+    subcategory: null,
+    description: null,
   };
 }
 

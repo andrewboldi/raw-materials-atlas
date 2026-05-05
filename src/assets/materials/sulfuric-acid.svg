@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <polygon points="100,20 180,100 100,180 20,100" fill="none" stroke="#d4d4d4" stroke-width="4"/>
+  <text x="100" y="100" text-anchor="middle" fill="#d4d4d4" font-family="sans-serif" font-size="24" font-weight="bold">H<tspan font-size="16" dy="4">2</tspan><tspan font-size="24" dy="-4">SO</tspan><tspan font-size="16" dy="4">4</tspan></text>
+</svg>

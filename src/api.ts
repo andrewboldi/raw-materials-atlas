@@ -3,11 +3,14 @@ import type {
   BomDetailResponse,
   BomItem,
   BomTemplate,
+  Certification,
   IndustryUse,
   Material,
   MaterialDetailResponse,
+  MaterialSpec,
   MaterialView,
   PricePoint,
+  PriceTier,
   RefreshSummary,
   RelatedMaterial,
   Supplier,
@@ -146,4 +149,50 @@ export async function removeBomItem(
   materialId: string,
 ): Promise<void> {
   return invoke<void>("remove_bom_item", { bomId, materialId });
+}
+
+// ── V2: Search, Specs, Tiers, Certifications ─────────────────────────
+
+export async function searchMaterials(query: string): Promise<MaterialView[]> {
+  return invoke<MaterialView[]>("search_materials", { query });
+}
+
+export async function listMaterialSpecs(materialId: string): Promise<MaterialSpec[]> {
+  return invoke<MaterialSpec[]>("list_material_specs", { materialId });
+}
+
+export async function upsertMaterialSpec(spec: MaterialSpec): Promise<void> {
+  return invoke<void>("upsert_material_spec", { spec });
+}
+
+export async function deleteMaterialSpec(materialId: string, specKey: string): Promise<void> {
+  return invoke<void>("delete_material_spec", { materialId, specKey });
+}
+
+export async function listPriceTiers(materialId: string): Promise<PriceTier[]> {
+  return invoke<PriceTier[]>("list_price_tiers", { materialId });
+}
+
+export async function upsertPriceTier(tier: PriceTier): Promise<number> {
+  return invoke<number>("upsert_price_tier", { tier });
+}
+
+export async function deletePriceTier(id: number): Promise<void> {
+  return invoke<void>("delete_price_tier", { id });
+}
+
+export async function listCertifications(materialId: string): Promise<Certification[]> {
+  return invoke<Certification[]>("list_certifications", { materialId });
+}
+
+export async function upsertCertification(cert: Certification): Promise<number> {
+  return invoke<number>("upsert_certification", { cert });
+}
+
+export async function deleteCertification(id: number): Promise<void> {
+  return invoke<void>("delete_certification", { id });
+}
+
+export async function listSubcategories(category: string): Promise<string[]> {
+  return invoke<string[]>("list_subcategories", { category });
 }

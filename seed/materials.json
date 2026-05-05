@@ -81,6 +81,8 @@
       "id": "copper",
       "name": "Copper",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "A ductile, highly conductive metal widely used in electrical wiring, plumbing, and heat exchangers. Copper is essential for power transmission, electronics, and motor windings.",
       "unit": "lb",
       "source_type": "yahoo",
       "source_config": {
@@ -100,6 +102,8 @@
       "id": "aluminum",
       "name": "Aluminum",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "A lightweight, corrosion-resistant metal used extensively in aerospace, automotive, packaging, and construction. Its high strength-to-weight ratio makes it ideal for structural applications.",
       "unit": "lb",
       "source_type": "yahoo",
       "source_config": {
@@ -118,6 +122,8 @@
       "id": "gold",
       "name": "Gold",
       "category": "metals",
+      "subcategory": "precious-metals",
+      "description": "A dense, soft precious metal prized for its conductivity, corrosion resistance, and malleability. Used in electronics wire bonding, connector plating, jewelry, and as a store of value.",
       "unit": "oz_t",
       "source_type": "yahoo",
       "source_config": {
@@ -135,6 +141,8 @@
       "id": "silver",
       "name": "Silver",
       "category": "metals",
+      "subcategory": "precious-metals",
+      "description": "The most electrically and thermally conductive metal, used in solar cell metallization, electronics, photography, and jewelry. Also serves as an antimicrobial agent and catalyst.",
       "unit": "oz_t",
       "source_type": "yahoo",
       "source_config": {
@@ -153,6 +161,8 @@
       "id": "platinum",
       "name": "Platinum",
       "category": "metals",
+      "subcategory": "precious-metals",
+      "description": "A dense, corrosion-resistant precious metal primarily used in automotive catalytic converters, fuel cells, and laboratory equipment. Also used in jewelry and as an investment metal.",
       "unit": "oz_t",
       "source_type": "yahoo",
       "source_config": {
@@ -169,6 +179,8 @@
       "id": "palladium",
       "name": "Palladium",
       "category": "metals",
+      "subcategory": "precious-metals",
+      "description": "A rare silvery-white metal used predominantly in gasoline engine catalytic converters. Also used in electronics, dentistry, and hydrogen purification membranes.",
       "unit": "oz_t",
       "source_type": "yahoo",
       "source_config": {
@@ -186,6 +198,8 @@
       "id": "nickel",
       "name": "Nickel",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "A hard, silvery-white metal valued for its corrosion resistance and use in stainless steel alloys. Increasingly important as a cathode material in lithium-ion batteries for EVs.",
       "unit": "lb",
       "source_type": "static",
       "source_config": {
@@ -204,6 +218,8 @@
       "id": "zinc",
       "name": "Zinc",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "A bluish-white metal primarily used for galvanizing steel to prevent corrosion. Also used in die-casting alloys, brass production, and zinc-carbon batteries.",
       "unit": "lb",
       "source_type": "static",
       "source_config": {
@@ -220,6 +236,8 @@
       "id": "tin",
       "name": "Tin",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "A soft, malleable metal primarily used in lead-free solder for electronics assembly. Also used in tin plating for food cans and as an alloying element in bronze and pewter.",
       "unit": "lb",
       "source_type": "static",
       "source_config": {
@@ -236,6 +254,8 @@
       "id": "lead",
       "name": "Lead",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "A dense, soft metal used primarily in lead-acid batteries for automotive and backup power applications. Also used in radiation shielding, ammunition, and cable sheathing.",
       "unit": "lb",
       "source_type": "static",
       "source_config": {
@@ -252,6 +272,8 @@
       "id": "iron-ore",
       "name": "Iron Ore",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "The primary raw material for steel production, extracted as hematite or magnetite ore. Global steel manufacturing consumes over 98% of mined iron ore.",
       "unit": "MT",
       "source_type": "static",
       "source_config": {
@@ -268,6 +290,8 @@
       "id": "steel-hrc",
       "name": "Steel (HRC)",
       "category": "metals",
+      "subcategory": "steel-alloys",
+      "description": "Hot-rolled coil steel, a fundamental industrial material used in automotive body panels, structural beams, appliances, and heavy equipment. Priced as a benchmark for flat steel products.",
       "unit": "MT",
       "source_type": "yahoo",
       "source_config": {
@@ -285,6 +309,8 @@
       "id": "lithium-carbonate",
       "name": "Lithium Carbonate",
       "category": "metals",
+      "subcategory": "battery-metals",
+      "description": "A white salt compound that serves as the primary feedstock for lithium-ion battery cathode materials. Critical for EV batteries, energy storage systems, and portable electronics.",
       "unit": "MT",
       "source_type": "static",
       "source_config": {
@@ -300,6 +326,8 @@
       "id": "cobalt",
       "name": "Cobalt",
       "category": "metals",
+      "subcategory": "battery-metals",
+      "description": "A hard, lustrous metal used as a cathode stabilizer in NMC and NCA lithium-ion batteries. Also used in superalloys for jet engines and as a catalyst in chemical processing.",
       "unit": "lb",
       "source_type": "static",
       "source_config": {
@@ -318,6 +346,8 @@
       "id": "titanium",
       "name": "Titanium",
       "category": "metals",
+      "subcategory": "refractory-metals",
+      "description": "A strong, lightweight, corrosion-resistant metal used in aerospace structural components, medical implants, and chemical processing equipment. Offers the highest strength-to-density ratio of any metal.",
       "unit": "MT",
       "source_type": "static",
       "source_config": {
@@ -331,8 +361,10 @@
     },
     {
       "id": "uranium",
-      "name": "Uranium (U\u2083O\u2088)",
+      "name": "Uranium (U₃O₈)",
       "category": "metals",
+      "subcategory": "refractory-metals",
+      "description": "A dense, radioactive metal used as fuel in nuclear power reactors. Uranium oxide (yellowcake) is the traded commodity form, enriched for use in commercial nuclear energy generation.",
       "unit": "lb",
       "source_type": "static",
       "source_config": {
@@ -348,6 +380,8 @@
       "id": "tungsten",
       "name": "Tungsten",
       "category": "metals",
+      "subcategory": "refractory-metals",
+      "description": "The metal with the highest melting point, used in cutting tools, drill bits, and high-temperature applications. Tungsten carbide is essential for machining and mining equipment.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -366,6 +400,8 @@
       "id": "magnesium",
       "name": "Magnesium",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "The lightest structural metal, used in automotive and aerospace die-cast parts to reduce weight. Also used as an alloying element in aluminum and in pyrotechnics.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -383,6 +419,8 @@
       "id": "molybdenum",
       "name": "Molybdenum",
       "category": "metals",
+      "subcategory": "refractory-metals",
+      "description": "A refractory metal used as an alloying agent in high-strength steel and superalloys. Essential for oil and gas pipelines, aircraft parts, and high-temperature furnace components.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -401,6 +439,8 @@
       "id": "manganese",
       "name": "Manganese",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "A hard, brittle metal essential for steelmaking as a deoxidizer and alloying element. Also used in dry-cell batteries and as a cathode component in lithium-ion batteries.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -418,6 +458,8 @@
       "id": "chromium",
       "name": "Chromium",
       "category": "metals",
+      "subcategory": "base-metals",
+      "description": "A hard, lustrous metal primarily used to produce stainless steel and chrome plating. Provides corrosion resistance and hardness in alloy steels and superalloys.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -435,6 +477,8 @@
       "id": "crude-oil-wti",
       "name": "Crude Oil (WTI)",
       "category": "chemicals",
+      "subcategory": "petrochemicals",
+      "description": "West Texas Intermediate crude oil, the primary US benchmark for petroleum pricing. Refined into gasoline, diesel, jet fuel, and serves as feedstock for petrochemical production.",
       "unit": "bbl",
       "source_type": "yahoo",
       "source_config": {
@@ -451,6 +495,8 @@
       "id": "natural-gas",
       "name": "Natural Gas",
       "category": "chemicals",
+      "subcategory": "petrochemicals",
+      "description": "A fossil fuel composed primarily of methane, used for electricity generation, heating, and as a chemical feedstock. Also the primary source of hydrogen for ammonia and fertilizer production.",
       "unit": "MMBtu",
       "source_type": "yahoo",
       "source_config": {
@@ -466,6 +512,8 @@
       "id": "ethanol",
       "name": "Ethanol",
       "category": "chemicals",
+      "subcategory": "petrochemicals",
+      "description": "A renewable alcohol fuel typically produced from corn or sugarcane fermentation. Blended with gasoline as a fuel oxygenate and used as an industrial solvent and chemical feedstock.",
       "unit": "gal",
       "source_type": "static",
       "source_config": {
@@ -482,6 +530,8 @@
       "id": "wheat",
       "name": "Wheat",
       "category": "chemicals",
+      "subcategory": "agricultural",
+      "description": "A cereal grain and one of the world's most important food crops, used for flour, bread, pasta, and animal feed. Also used in biofuel production and industrial starch applications.",
       "unit": "bu",
       "source_type": "yahoo",
       "source_config": {
@@ -497,6 +547,8 @@
       "id": "corn",
       "name": "Corn",
       "category": "chemicals",
+      "subcategory": "agricultural",
+      "description": "The most produced grain globally, used for animal feed, ethanol fuel production, corn syrup, and starch. A key feedstock for bioplastics like PLA and industrial chemicals.",
       "unit": "bu",
       "source_type": "yahoo",
       "source_config": {
@@ -513,6 +565,8 @@
       "id": "cotton",
       "name": "Cotton",
       "category": "chemicals",
+      "subcategory": "agricultural",
+      "description": "A natural cellulose fiber harvested from cotton plants, used primarily in textile manufacturing. Also used in medical supplies, currency paper, and cellulose-based industrial products.",
       "unit": "lb",
       "source_type": "yahoo",
       "source_config": {
@@ -528,6 +582,8 @@
       "id": "sugar",
       "name": "Sugar #11",
       "category": "chemicals",
+      "subcategory": "agricultural",
+      "description": "Raw cane sugar traded on the ICE exchange, used in food and beverage production worldwide. Also a major feedstock for bioethanol production, particularly in Brazil.",
       "unit": "lb",
       "source_type": "yahoo",
       "source_config": {
@@ -543,6 +599,8 @@
       "id": "coffee",
       "name": "Coffee (Arabica)",
       "category": "chemicals",
+      "subcategory": "agricultural",
+      "description": "Arabica coffee beans, the premium species accounting for about 60% of global coffee production. Traded on the ICE exchange and used in specialty and commercial coffee products.",
       "unit": "lb",
       "source_type": "yahoo",
       "source_config": {
@@ -555,6 +613,8 @@
       "id": "cocoa",
       "name": "Cocoa",
       "category": "chemicals",
+      "subcategory": "agricultural",
+      "description": "Dried and fermented cacao beans used to produce chocolate, cocoa butter, and cocoa powder. Primarily grown in West Africa and traded on the ICE and London exchanges.",
       "unit": "MT",
       "source_type": "yahoo",
       "source_config": {
@@ -567,6 +627,8 @@
       "id": "brent-crude",
       "name": "Brent Crude",
       "category": "chemicals",
+      "subcategory": "petrochemicals",
+      "description": "The international benchmark for crude oil pricing, sourced from the North Sea. Used to price roughly two-thirds of global crude oil trades and refined petroleum products.",
       "unit": "bbl",
       "source_type": "yahoo",
       "source_config": {
@@ -582,6 +644,8 @@
       "id": "heating-oil",
       "name": "Heating Oil",
       "category": "chemicals",
+      "subcategory": "petrochemicals",
+      "description": "A refined petroleum distillate used for residential and commercial heating, particularly in the northeastern United States. Closely related to diesel fuel in composition.",
       "unit": "gal",
       "source_type": "yahoo",
       "source_config": {
@@ -597,6 +661,8 @@
       "id": "gasoline",
       "name": "Gasoline (RBOB)",
       "category": "chemicals",
+      "subcategory": "petrochemicals",
+      "description": "Reformulated blendstock for oxygenate blending, the benchmark gasoline futures contract. Represents unfinished gasoline that is blended with ethanol before retail sale.",
       "unit": "gal",
       "source_type": "yahoo",
       "source_config": {
@@ -612,6 +678,8 @@
       "id": "soybeans",
       "name": "Soybeans",
       "category": "chemicals",
+      "subcategory": "agricultural",
+      "description": "A legume crop processed into soybean oil and soybean meal for food, animal feed, and biodiesel production. One of the most traded agricultural commodities globally.",
       "unit": "bu",
       "source_type": "yahoo",
       "source_config": {
@@ -628,6 +696,8 @@
       "id": "graphite",
       "name": "Graphite",
       "category": "chemicals",
+      "subcategory": "advanced-materials",
+      "description": "A crystalline form of carbon used as the primary anode material in lithium-ion batteries. Also used in steelmaking crucibles, lubricants, and nuclear reactor moderators.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -646,6 +716,8 @@
       "id": "carbon-fiber",
       "name": "Carbon Fiber",
       "category": "chemicals",
+      "subcategory": "advanced-materials",
+      "description": "An extremely strong and lightweight composite reinforcement material made from carbonized polymer precursors. Used in aerospace structures, sporting goods, automotive parts, and wind turbine blades.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -663,6 +735,8 @@
       "id": "silicone",
       "name": "Silicone",
       "category": "chemicals",
+      "subcategory": "advanced-materials",
+      "description": "A synthetic polymer made from silicon, oxygen, carbon, and hydrogen with excellent thermal stability and flexibility. Used in sealants, adhesives, medical devices, and electronics encapsulation.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -681,6 +755,8 @@
       "id": "sulfuric-acid",
       "name": "Sulfuric Acid",
       "category": "chemicals",
+      "subcategory": "industrial-chemicals",
+      "description": "The world's most produced industrial chemical, used in fertilizer manufacturing, petroleum refining, metal processing, and battery acid. A key indicator of industrial economic activity.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -698,6 +774,8 @@
       "id": "sodium-hydroxide",
       "name": "Sodium Hydroxide",
       "category": "chemicals",
+      "subcategory": "industrial-chemicals",
+      "description": "A strong alkaline base (caustic soda) used in pulp and paper manufacturing, alumina refining, soap production, and water treatment. Co-produced with chlorine via the chlor-alkali process.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -715,6 +793,8 @@
       "id": "lumber",
       "name": "Lumber (Random Length)",
       "category": "construction",
+      "subcategory": "lumber",
+      "description": "Softwood dimensional lumber used in residential framing, commercial construction, and furniture. Random-length lumber futures are a key benchmark for North American wood products pricing.",
       "unit": "Mbf",
       "source_type": "static",
       "source_config": {
@@ -731,6 +811,8 @@
       "id": "portland-cement",
       "name": "Portland Cement",
       "category": "construction",
+      "subcategory": "concrete",
+      "description": "The most common type of cement and the primary binder in concrete. Made by heating limestone and clay in a kiln, it is essential for virtually all modern construction projects.",
       "unit": "MT",
       "source_type": "static",
       "source_config": {
@@ -748,6 +830,8 @@
       "id": "plywood",
       "name": "Plywood",
       "category": "construction",
+      "subcategory": "lumber",
+      "description": "An engineered wood panel made from thin layers of wood veneer glued together with alternating grain directions. Used for roof sheathing, flooring, cabinetry, and formwork.",
       "unit": "sht",
       "source_type": "static",
       "source_config": {
@@ -766,6 +850,8 @@
       "id": "osb",
       "name": "OSB",
       "category": "construction",
+      "subcategory": "lumber",
+      "description": "Oriented strand board, an engineered wood panel made from compressed wood strands bonded with resin. A cost-effective alternative to plywood for wall and roof sheathing.",
       "unit": "sht",
       "source_type": "static",
       "source_config": {
@@ -784,6 +870,8 @@
       "id": "drywall",
       "name": "Drywall",
       "category": "construction",
+      "subcategory": "finishing",
+      "description": "Gypsum-based panels used for interior wall and ceiling surfaces in residential and commercial buildings. Also known as gypsum board or sheetrock, it provides fire resistance and a smooth finish surface.",
       "unit": "sht",
       "source_type": "static",
       "source_config": {
@@ -801,6 +889,8 @@
       "id": "float-glass",
       "name": "Float Glass",
       "category": "construction",
+      "subcategory": "finishing",
+      "description": "Flat glass produced by floating molten glass on a bed of molten tin, creating perfectly smooth surfaces. Used in windows, mirrors, solar panels, and architectural glazing.",
       "unit": "sqm",
       "source_type": "static",
       "source_config": {
@@ -819,6 +909,8 @@
       "id": "construction-sand",
       "name": "Construction Sand",
       "category": "construction",
+      "subcategory": "aggregates",
+      "description": "Natural or manufactured sand used as a fine aggregate in concrete, mortar, and asphalt. The most consumed natural resource after water, critical for global construction.",
       "unit": "MT",
       "source_type": "static",
       "source_config": {
@@ -836,6 +928,8 @@
       "id": "gravel",
       "name": "Gravel",
       "category": "construction",
+      "subcategory": "aggregates",
+      "description": "Coarse aggregate composed of rock fragments used in concrete, road base, drainage, and landscaping. Typically sourced from quarries or river beds and graded by particle size.",
       "unit": "MT",
       "source_type": "static",
       "source_config": {
@@ -853,6 +947,8 @@
       "id": "brick",
       "name": "Brick",
       "category": "construction",
+      "subcategory": "finishing",
+      "description": "A fired clay masonry unit used for building walls, facades, and paving. Valued for its durability, fire resistance, thermal mass, and aesthetic appeal in construction.",
       "unit": "ea",
       "source_type": "static",
       "source_config": {
@@ -870,6 +966,8 @@
       "id": "fiberglass-insulation",
       "name": "Fiberglass Insulation",
       "category": "construction",
+      "subcategory": "insulation",
+      "description": "Thermal and acoustic insulation made from fine glass fibers, used in walls, attics, and ducts. The most common residential insulation material in North America.",
       "unit": "sqft",
       "source_type": "static",
       "source_config": {
@@ -888,6 +986,8 @@
       "id": "foam-insulation",
       "name": "Foam Insulation",
       "category": "construction",
+      "subcategory": "insulation",
+      "description": "Rigid or spray-applied polyurethane or polystyrene foam used for thermal insulation in walls, roofs, and foundations. Offers higher R-value per inch than fiberglass insulation.",
       "unit": "bdft",
       "source_type": "static",
       "source_config": {
@@ -906,6 +1006,8 @@
       "id": "rebar",
       "name": "Rebar",
       "category": "construction",
+      "subcategory": "concrete",
+      "description": "Steel reinforcing bar embedded in concrete to provide tensile strength in reinforced concrete structures. Available in various grades and diameters for bridges, buildings, and infrastructure.",
       "unit": "MT",
       "source_type": "static",
       "source_config": {
@@ -924,6 +1026,8 @@
       "id": "pvc-pipe",
       "name": "PVC Pipe",
       "category": "construction",
+      "subcategory": "piping",
+      "description": "Rigid polyvinyl chloride piping used for water supply, drainage, waste, and vent (DWV) systems. Lightweight, corrosion-resistant, and lower cost than metal piping alternatives.",
       "unit": "m",
       "source_type": "static",
       "source_config": {
@@ -941,6 +1045,8 @@
       "id": "copper-pipe",
       "name": "Copper Pipe",
       "category": "construction",
+      "subcategory": "piping",
+      "description": "Copper tubing used for potable water supply, HVAC refrigerant lines, and medical gas systems. Valued for its antimicrobial properties, durability, and resistance to corrosion.",
       "unit": "m",
       "source_type": "static",
       "source_config": {
@@ -959,6 +1065,8 @@
       "id": "poly-silicon",
       "name": "Polysilicon",
       "category": "electronics",
+      "subcategory": "semiconductors",
+      "description": "High-purity silicon feedstock used to produce semiconductor wafers and solar cells. Manufactured via the Siemens process or fluidized bed reactor from metallurgical-grade silicon.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -976,6 +1084,8 @@
       "id": "si-wafer",
       "name": "Silicon Wafer",
       "category": "electronics",
+      "subcategory": "semiconductors",
+      "description": "A thin disc of monocrystalline silicon used as the substrate for integrated circuit fabrication. Available in 200mm and 300mm diameters for semiconductor manufacturing.",
       "unit": "wfr",
       "source_type": "static",
       "source_config": {
@@ -993,6 +1103,8 @@
       "id": "ndfeb-magnet",
       "name": "NdFeB Magnet",
       "category": "electronics",
+      "subcategory": "magnets",
+      "description": "Neodymium-iron-boron permanent magnets, the strongest type of permanent magnet commercially available. Essential for EV motors, wind turbine generators, hard drives, and speakers.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1011,6 +1123,8 @@
       "id": "smco-magnet",
       "name": "SmCo Magnet",
       "category": "electronics",
+      "subcategory": "magnets",
+      "description": "Samarium-cobalt permanent magnets offering high temperature stability and corrosion resistance. Used in aerospace, military, and medical applications where performance at elevated temperatures is required.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1029,6 +1143,8 @@
       "id": "ferrite-core",
       "name": "Ferrite Core",
       "category": "electronics",
+      "subcategory": "magnets",
+      "description": "A ceramic magnetic material made from iron oxide mixed with other metal oxides, used in transformers, inductors, and EMI suppression. Offers low eddy current losses at high frequencies.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1047,6 +1163,8 @@
       "id": "neodymium-oxide",
       "name": "Neodymium Oxide",
       "category": "electronics",
+      "subcategory": "rare-earth-oxides",
+      "description": "A rare earth oxide (Nd2O3) used as the primary precursor for NdFeB permanent magnets. Also used in glass coloring, ceramic capacitors, and laser crystals.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1064,6 +1182,8 @@
       "id": "dysprosium-oxide",
       "name": "Dysprosium Oxide",
       "category": "electronics",
+      "subcategory": "rare-earth-oxides",
+      "description": "A rare earth oxide added to NdFeB magnets to improve high-temperature coercivity. Critical for EV traction motors and wind turbine generators that operate at elevated temperatures.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1081,6 +1201,8 @@
       "id": "gallium",
       "name": "Gallium",
       "category": "electronics",
+      "subcategory": "semiconductors",
+      "description": "A soft metal that melts near room temperature, primarily used to produce gallium arsenide (GaAs) and gallium nitride (GaN) semiconductors for LEDs, RF devices, and power electronics.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1098,6 +1220,8 @@
       "id": "indium",
       "name": "Indium",
       "category": "electronics",
+      "subcategory": "passive-components",
+      "description": "A soft, malleable metal used primarily in indium tin oxide (ITO) coatings for LCD and touchscreen displays. Also used in solders, thermal interface materials, and photovoltaic cells.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1116,6 +1240,8 @@
       "id": "germanium",
       "name": "Germanium",
       "category": "electronics",
+      "subcategory": "semiconductors",
+      "description": "A metalloid semiconductor used in fiber optic systems, infrared optics, and solar cells. Also used in polymerization catalysts for PET production and as an alloying agent.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1133,6 +1259,8 @@
       "id": "tantalum-capacitor",
       "name": "Tantalum Capacitor",
       "category": "electronics",
+      "subcategory": "passive-components",
+      "description": "A compact, high-capacitance electronic component using tantalum metal anodes. Used in smartphones, laptops, automotive electronics, and medical devices where space is constrained.",
       "unit": "ea",
       "source_type": "static",
       "source_config": {
@@ -1150,6 +1278,8 @@
       "id": "niobium",
       "name": "Niobium",
       "category": "electronics",
+      "subcategory": "passive-components",
+      "description": "A soft, ductile transition metal used in high-strength low-alloy (HSLA) steel, superconducting magnets for MRI machines, and as a substitute for tantalum in capacitors.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1167,6 +1297,8 @@
       "id": "fused-silica",
       "name": "Fused Silica",
       "category": "electronics",
+      "subcategory": "passive-components",
+      "description": "Ultra-pure amorphous silicon dioxide glass with exceptional optical transparency and thermal shock resistance. Used in semiconductor photolithography, fiber optics, and precision optics.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1184,6 +1316,8 @@
       "id": "gan-substrate",
       "name": "GaN Substrate",
       "category": "electronics",
+      "subcategory": "semiconductors",
+      "description": "Gallium nitride wafer substrates for high-power and high-frequency semiconductor devices. Enables efficient power converters, fast chargers, RF amplifiers, and LED lighting.",
       "unit": "wfr",
       "source_type": "static",
       "source_config": {
@@ -1201,6 +1335,8 @@
       "id": "sic-substrate",
       "name": "SiC Substrate",
       "category": "electronics",
+      "subcategory": "semiconductors",
+      "description": "Silicon carbide wafer substrates for high-voltage, high-temperature power semiconductor devices. Used in EV inverters, industrial motor drives, and renewable energy systems.",
       "unit": "wfr",
       "source_type": "static",
       "source_config": {
@@ -1218,6 +1354,8 @@
       "id": "fr4-pcb",
       "name": "FR-4 PCB",
       "category": "electronics",
+      "subcategory": "passive-components",
+      "description": "Flame-retardant fiberglass-reinforced epoxy laminate, the most common printed circuit board substrate material. Used in consumer electronics, industrial controls, and automotive systems.",
       "unit": "sht",
       "source_type": "static",
       "source_config": {
@@ -1235,6 +1373,8 @@
       "id": "rubber",
       "name": "Rubber (RSS3)",
       "category": "polymers",
+      "subcategory": "elastomers",
+      "description": "Ribbed smoked sheet grade 3 natural rubber, the global benchmark for natural rubber pricing. Used in tires, conveyor belts, seals, gaskets, and vibration dampening components.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1251,6 +1391,8 @@
       "id": "hdpe",
       "name": "HDPE",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "High-density polyethylene, a versatile thermoplastic used for bottles, containers, pipes, and geomembranes. Known for its high strength-to-density ratio and chemical resistance.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1268,6 +1410,8 @@
       "id": "ldpe",
       "name": "LDPE",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "Low-density polyethylene, a flexible thermoplastic used for plastic bags, film wrap, squeeze bottles, and wire insulation. More flexible and less crystalline than HDPE.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1285,6 +1429,8 @@
       "id": "pp",
       "name": "Polypropylene",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "A versatile semi-crystalline thermoplastic used in automotive parts, food packaging, textiles, and medical devices. Offers excellent chemical resistance, fatigue strength, and recyclability.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1302,6 +1448,8 @@
       "id": "ps",
       "name": "Polystyrene",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "A rigid, transparent thermoplastic used in disposable cutlery, CD cases, and insulation foam (EPS). Available in general-purpose, high-impact, and expanded forms.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1319,6 +1467,8 @@
       "id": "pvc-resin",
       "name": "PVC Resin",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "Polyvinyl chloride resin, the third most produced synthetic plastic polymer globally. Used in pipes, window profiles, flooring, cable insulation, and medical tubing.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1336,6 +1486,8 @@
       "id": "pet",
       "name": "PET",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "Polyethylene terephthalate, a clear, strong thermoplastic used for beverage bottles, food packaging, and polyester fiber. The most recycled plastic in the world.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1354,6 +1506,8 @@
       "id": "abs-resin",
       "name": "ABS Resin",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "Acrylonitrile butadiene styrene, an impact-resistant engineering thermoplastic used in automotive trim, appliance housings, electronics enclosures, and LEGO bricks.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1371,6 +1525,8 @@
       "id": "nylon-66",
       "name": "Nylon 6/6",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "A high-performance engineering thermoplastic with excellent mechanical strength and heat resistance. Used in automotive under-hood components, gears, bearings, and industrial textiles.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1389,6 +1545,8 @@
       "id": "polycarbonate",
       "name": "Polycarbonate",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "A tough, optically transparent engineering thermoplastic used in safety glasses, electronic device housings, automotive headlamp lenses, and bulletproof glazing.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1407,6 +1565,8 @@
       "id": "pmma",
       "name": "PMMA (Acrylic)",
       "category": "polymers",
+      "subcategory": "thermoplastics",
+      "description": "Polymethyl methacrylate, a transparent thermoplastic often used as a lightweight alternative to glass. Found in signage, aquariums, skylights, and automotive tail lamp lenses.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1425,6 +1585,8 @@
       "id": "epoxy-resin",
       "name": "Epoxy Resin",
       "category": "polymers",
+      "subcategory": "thermosets",
+      "description": "A thermosetting polymer that cures to form a rigid, chemically resistant matrix. Used as an adhesive, coating, composite matrix for wind blades and aerospace parts, and in PCB laminates.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1443,6 +1605,8 @@
       "id": "pla-filament",
       "name": "PLA Filament",
       "category": "polymers",
+      "subcategory": "3d-filament",
+      "description": "Polylactic acid 3D printing filament derived from renewable resources like corn starch. The most popular FDM filament due to its ease of printing, low warping, and biodegradability.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -1460,6 +1624,8 @@
       "id": "petg-filament",
       "name": "PETG Filament",
       "category": "polymers",
+      "subcategory": "3d-filament",
+      "description": "Glycol-modified PET 3D printing filament offering a balance of strength, flexibility, and chemical resistance. Easier to print than ABS with better layer adhesion and impact resistance than PLA.",
       "unit": "kg",
       "source_type": "static",
       "source_config": {
@@ -2828,7 +2994,7 @@
     },
     {
       "id": "bom-window",
-      "name": "Single-Pane Window (1 m\u00b2)",
+      "name": "Single-Pane Window (1 m²)",
       "description": "Bill of materials for a 1 square meter single-pane window unit",
       "items": [
         {
@@ -2859,7 +3025,7 @@
     },
     {
       "id": "bom-4layer-pcb",
-      "name": "4-Layer PCB (100\u00d7100 mm)",
+      "name": "4-Layer PCB (100×100 mm)",
       "description": "Bill of materials for a 4-layer printed circuit board, 100x100 mm",
       "items": [
         {
@@ -2976,7 +3142,7 @@
     },
     {
       "id": "bom-concrete-column",
-      "name": "Reinforced Concrete Column (1 m\u00b3)",
+      "name": "Reinforced Concrete Column (1 m³)",
       "description": "Bill of materials for a 1 cubic meter reinforced concrete column",
       "items": [
         {
@@ -3042,5 +3208,76 @@
         }
       ]
     }
+  ],
+  "price_tiers": [
+    { "material_id": "copper", "min_qty": 1, "max_qty": 100, "unit": "lb", "price_usd": 4.50, "notes": "Small order" },
+    { "material_id": "copper", "min_qty": 100, "max_qty": 1000, "unit": "lb", "price_usd": 4.20, "notes": "Bulk" },
+    { "material_id": "copper", "min_qty": 1000, "max_qty": null, "unit": "lb", "price_usd": 3.95, "notes": "Large volume" },
+    { "material_id": "aluminum", "min_qty": 1, "max_qty": 100, "unit": "lb", "price_usd": 1.45, "notes": "Small order" },
+    { "material_id": "aluminum", "min_qty": 100, "max_qty": 1000, "unit": "lb", "price_usd": 1.25, "notes": "Bulk" },
+    { "material_id": "aluminum", "min_qty": 1000, "max_qty": null, "unit": "lb", "price_usd": 1.10, "notes": "Large volume" },
+    { "material_id": "steel-hrc", "min_qty": 1, "max_qty": 10, "unit": "MT", "price_usd": 950.00, "notes": "Small order" },
+    { "material_id": "steel-hrc", "min_qty": 10, "max_qty": 100, "unit": "MT", "price_usd": 850.00, "notes": "Bulk" },
+    { "material_id": "steel-hrc", "min_qty": 100, "max_qty": null, "unit": "MT", "price_usd": 780.00, "notes": "Mill direct / large volume" },
+    { "material_id": "gold", "min_qty": 0.1, "max_qty": 10, "unit": "oz_t", "price_usd": 2380.00, "notes": "Retail premium" },
+    { "material_id": "gold", "min_qty": 10, "max_qty": 100, "unit": "oz_t", "price_usd": 2350.00, "notes": "Dealer bulk" },
+    { "material_id": "gold", "min_qty": 100, "max_qty": null, "unit": "oz_t", "price_usd": 2330.00, "notes": "Institutional / LBMA" },
+    { "material_id": "silver", "min_qty": 1, "max_qty": 100, "unit": "oz_t", "price_usd": 28.50, "notes": "Retail premium" },
+    { "material_id": "silver", "min_qty": 100, "max_qty": 1000, "unit": "oz_t", "price_usd": 27.80, "notes": "Dealer bulk" },
+    { "material_id": "silver", "min_qty": 1000, "max_qty": null, "unit": "oz_t", "price_usd": 27.20, "notes": "Institutional" },
+    { "material_id": "hdpe", "min_qty": 1, "max_qty": 100, "unit": "kg", "price_usd": 1.50, "notes": "Small order" },
+    { "material_id": "hdpe", "min_qty": 100, "max_qty": 1000, "unit": "kg", "price_usd": 1.25, "notes": "Bulk" },
+    { "material_id": "hdpe", "min_qty": 1000, "max_qty": null, "unit": "kg", "price_usd": 1.10, "notes": "Railcar / truckload" },
+    { "material_id": "pp", "min_qty": 1, "max_qty": 100, "unit": "kg", "price_usd": 1.40, "notes": "Small order" },
+    { "material_id": "pp", "min_qty": 100, "max_qty": 1000, "unit": "kg", "price_usd": 1.15, "notes": "Bulk" },
+    { "material_id": "pp", "min_qty": 1000, "max_qty": null, "unit": "kg", "price_usd": 1.00, "notes": "Railcar / truckload" },
+    { "material_id": "pvc-resin", "min_qty": 1, "max_qty": 100, "unit": "kg", "price_usd": 1.20, "notes": "Small order" },
+    { "material_id": "pvc-resin", "min_qty": 100, "max_qty": 1000, "unit": "kg", "price_usd": 1.00, "notes": "Bulk" },
+    { "material_id": "pvc-resin", "min_qty": 1000, "max_qty": null, "unit": "kg", "price_usd": 0.85, "notes": "Railcar / truckload" },
+    { "material_id": "portland-cement", "min_qty": 1, "max_qty": 10, "unit": "MT", "price_usd": 160.00, "notes": "Bagged retail" },
+    { "material_id": "portland-cement", "min_qty": 10, "max_qty": 100, "unit": "MT", "price_usd": 135.00, "notes": "Bulk truck" },
+    { "material_id": "portland-cement", "min_qty": 100, "max_qty": null, "unit": "MT", "price_usd": 115.00, "notes": "Rail / barge" },
+    { "material_id": "lumber", "min_qty": 1, "max_qty": 5, "unit": "Mbf", "price_usd": 620.00, "notes": "Retail" },
+    { "material_id": "lumber", "min_qty": 5, "max_qty": 50, "unit": "Mbf", "price_usd": 560.00, "notes": "Contractor pack" },
+    { "material_id": "lumber", "min_qty": 50, "max_qty": null, "unit": "Mbf", "price_usd": 510.00, "notes": "Mill direct / truckload" },
+    { "material_id": "construction-sand", "min_qty": 1, "max_qty": 20, "unit": "MT", "price_usd": 30.00, "notes": "Small delivery" },
+    { "material_id": "construction-sand", "min_qty": 20, "max_qty": 200, "unit": "MT", "price_usd": 25.00, "notes": "Truck load" },
+    { "material_id": "construction-sand", "min_qty": 200, "max_qty": null, "unit": "MT", "price_usd": 18.00, "notes": "Quarry direct / barge" },
+    { "material_id": "crude-oil-wti", "min_qty": 1, "max_qty": 100, "unit": "bbl", "price_usd": 78.00, "notes": "Spot market" },
+    { "material_id": "crude-oil-wti", "min_qty": 100, "max_qty": 1000, "unit": "bbl", "price_usd": 76.50, "notes": "Futures contract" },
+    { "material_id": "crude-oil-wti", "min_qty": 1000, "max_qty": null, "unit": "bbl", "price_usd": 75.00, "notes": "Term contract / pipeline" }
+  ],
+  "certifications": [
+    { "material_id": "copper", "name": "ASTM B152", "standard": "ASTM", "notes": "Standard specification for copper sheet, strip, plate, and rolled bar" },
+    { "material_id": "copper", "name": "ASTM B49", "standard": "ASTM", "notes": "Standard specification for copper rod, bar, and shapes" },
+    { "material_id": "aluminum", "name": "ASTM B209", "standard": "ASTM", "notes": "Standard specification for aluminum and aluminum-alloy sheet and plate" },
+    { "material_id": "aluminum", "name": "ASTM B221", "standard": "ASTM", "notes": "Standard specification for aluminum and aluminum-alloy extruded bars, rods, wire, profiles, and tubes" },
+    { "material_id": "steel-hrc", "name": "ASTM A1011", "standard": "ASTM", "notes": "Standard specification for steel, sheet and strip, hot-rolled, carbon, structural, high-strength low-alloy" },
+    { "material_id": "steel-hrc", "name": "ASTM A36", "standard": "ASTM", "notes": "Standard specification for carbon structural steel" },
+    { "material_id": "nickel", "name": "ASTM B160", "standard": "ASTM", "notes": "Standard specification for nickel rod and bar" },
+    { "material_id": "titanium", "name": "ASTM B265", "standard": "ASTM", "notes": "Standard specification for titanium and titanium alloy strip, sheet, and plate" },
+    { "material_id": "zinc", "name": "ASTM B6", "standard": "ASTM", "notes": "Standard specification for zinc (slab zinc)" },
+    { "material_id": "tin", "name": "ASTM B339", "standard": "ASTM", "notes": "Standard specification for pig tin" },
+    { "material_id": "gold", "name": "LBMA Good Delivery", "standard": "LBMA", "notes": "London Bullion Market Association standard for gold bar purity (99.5% min)" },
+    { "material_id": "silver", "name": "LBMA Good Delivery", "standard": "LBMA", "notes": "London Bullion Market Association standard for silver bar purity (99.9% min)" },
+    { "material_id": "rebar", "name": "ASTM A615", "standard": "ASTM", "notes": "Standard specification for deformed and plain carbon-steel bars for concrete reinforcement" },
+    { "material_id": "rebar", "name": "ACI 318", "standard": "ACI", "notes": "Building code requirements for structural concrete, specifies rebar placement and cover" },
+    { "material_id": "portland-cement", "name": "ASTM C150", "standard": "ASTM", "notes": "Standard specification for Portland cement (Types I through V)" },
+    { "material_id": "portland-cement", "name": "ACI 301", "standard": "ACI", "notes": "Specifications for structural concrete, covering cement quality requirements" },
+    { "material_id": "construction-sand", "name": "ASTM C33", "standard": "ASTM", "notes": "Standard specification for concrete aggregates including fine aggregate grading" },
+    { "material_id": "float-glass", "name": "ASTM C1036", "standard": "ASTM", "notes": "Standard specification for flat glass" },
+    { "material_id": "lumber", "name": "PS 20", "standard": "NIST", "notes": "American Softwood Lumber Standard for grading and sizing" },
+    { "material_id": "plywood", "name": "PS 1", "standard": "NIST", "notes": "Structural Plywood voluntary product standard" },
+    { "material_id": "drywall", "name": "ASTM C1396", "standard": "ASTM", "notes": "Standard specification for gypsum board" },
+    { "material_id": "copper-pipe", "name": "ASTM B88", "standard": "ASTM", "notes": "Standard specification for seamless copper water tube (Types K, L, M)" },
+    { "material_id": "pvc-pipe", "name": "ASTM D1785", "standard": "ASTM", "notes": "Standard specification for PVC plastic pipe, schedules 40, 80, and 120" },
+    { "material_id": "fr4-pcb", "name": "UL 94 V-0", "standard": "UL", "notes": "Flammability rating for PCB substrates, self-extinguishing within 10 seconds" },
+    { "material_id": "fr4-pcb", "name": "IPC-4101", "standard": "IPC", "notes": "Specification for base materials for rigid and multilayer printed boards" },
+    { "material_id": "tantalum-capacitor", "name": "RoHS", "standard": "EU", "notes": "Restriction of Hazardous Substances directive compliance for electronic components" },
+    { "material_id": "si-wafer", "name": "SEMI M1", "standard": "SEMI", "notes": "Specification for polished single crystal silicon wafers" },
+    { "material_id": "hdpe", "name": "FDA 21 CFR 177.1520", "standard": "FDA", "notes": "FDA approval for food-contact polyethylene applications" },
+    { "material_id": "pp", "name": "FDA 21 CFR 177.1520", "standard": "FDA", "notes": "FDA approval for food-contact polypropylene applications" },
+    { "material_id": "pet", "name": "FDA 21 CFR 177.1630", "standard": "FDA", "notes": "FDA approval for food-contact polyethylene terephthalate applications" },
+    { "material_id": "pvc-resin", "name": "NSF/ANSI 61", "standard": "NSF", "notes": "Certification for PVC materials in contact with drinking water" }
   ]
 }

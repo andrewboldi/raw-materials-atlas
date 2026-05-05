@@ -9,6 +9,7 @@ import {
   listMaterials,
   listTags,
   refreshAll,
+  searchMaterials as searchMaterialsApi,
   upsertMaterial,
 } from "./api";
 
@@ -20,6 +21,12 @@ interface AppStore {
   isRefreshing: boolean;
   lastRefreshSummary: RefreshSummary | null;
   error: string | null;
+
+  // Search
+  searchQuery: string;
+  searchResults: MaterialView[];
+  searchMaterials: (query: string) => Promise<void>;
+  clearSearch: () => void;
 
   // Catalog
   allMaterials: Material[];
@@ -52,6 +59,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
   isRefreshing: false,
   lastRefreshSummary: null,
   error: null,
+  searchQuery: "",
+  searchResults: [],
   allMaterials: [],
   bomTemplates: [],
   selectedBomId: null,
@@ -92,6 +101,24 @@ export const useAppStore = create<AppStore>((set, get) => ({
 
   selectMaterial: (id: string | null) => {
     set({ selectedMaterialId: id });
+  },
+
+  searchMaterials: async (query: string) => {
+    set({ searchQuery: query });
+    if (!query.trim()) {
+      set({ searchResults: [] });
+      return;
+    }
+    try {
+      const searchResults = await searchMaterialsApi(query);
+      set({ searchResults });
+    } catch {
+      set({ searchResults: [] });
+    }
+  },
+
+  clearSearch: () => {
+    set({ searchQuery: "", searchResults: [] });
   },
 
   triggerRefresh: async () => {

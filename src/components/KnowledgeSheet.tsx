@@ -8,52 +8,22 @@ interface Props {
   knowledgePath: string;
 }
 
-interface ParsedSheet {
-  specs: Record<string, string>;
-  body: string;
+function extractBody(raw: string): string {
+  const fmMatch = raw.match(/^---\s*\n[\s\S]*?\n---\s*\n([\s\S]*)$/);
+  return fmMatch ? fmMatch[1] : raw;
 }
-
-function parseSheet(raw: string): ParsedSheet {
-  const fmMatch = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
-  if (!fmMatch) {
-    return { specs: {}, body: raw };
-  }
-  const yamlBlock = fmMatch[1];
-  const body = fmMatch[2];
-  const specs: Record<string, string> = {};
-  for (const line of yamlBlock.split("\n")) {
-    const m = line.match(/^(\w[\w_]*)\s*:\s*(.+)$/);
-    if (m) {
-      const key = m[1];
-      if (["id", "name", "tags", "substitutes", "references"].includes(key)) continue;
-      specs[key] = m[2].trim();
-    }
-  }
-  return { specs, body };
-}
-
-const SPEC_LABELS: Record<string, string> = {
-  density_g_cm3: "Density (g/cm³)",
-  melting_c: "Melting Point (°C)",
-  boiling_c: "Boiling Point (°C)",
-  youngs_modulus_gpa: "Young's Modulus (GPa)",
-  tensile_strength_mpa: "Tensile Strength (MPa)",
-  electrical_conductivity_ms_m: "Elec. Conductivity (MS/m)",
-  thermal_conductivity_w_mk: "Thermal Cond. (W/m·K)",
-  common_grades: "Common Grades",
-};
 
 export function KnowledgeSheet({ knowledgePath }: Props) {
-  const [sheet, setSheet] = useState<ParsedSheet | null>(null);
+  const [body, setBody] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setSheet(null);
+    setBody(null);
     setError(null);
     readKnowledgeSheet(knowledgePath)
       .then((raw) => {
-        if (!cancelled) setSheet(parseSheet(raw));
+        if (!cancelled) setBody(extractBody(raw));
       })
       .catch((e) => {
         if (!cancelled) setError(String(e));
@@ -64,52 +34,42 @@ export function KnowledgeSheet({ knowledgePath }: Props) {
   }, [knowledgePath]);
 
   if (error) return null;
-  if (!sheet) return <div className="text-xxs text-muted">Loading sheet…</div>;
-
-  const specEntries = Object.entries(sheet.specs);
+  if (body === null) return <div className="text-xxs text-muted px-6 py-4">Loading sheet…</div>;
+  if (!body.trim()) return null;
 
   return (
-    <>
-      {specEntries.length > 0 && (
-        <div className="px-6 py-4 border-t border-border">
-          <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">
-            Specifications
-          </h3>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
-            {specEntries.map(([key, val]) => (
-              <div key={key} className="flex justify-between">
-                <dt className="text-muted">{SPEC_LABELS[key] ?? key.replace(/_/g, " ")}</dt>
-                <dd className="font-mono text-ink">{val}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
-
-      {sheet.body.trim().length > 0 && (
-        <div className="px-6 py-4 border-t border-border">
-          <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">
-            Knowledge Sheet
-          </h3>
-          <div className="prose prose-invert prose-sm max-w-none text-ink-dim">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={{
-                a: ({ href, children }: ComponentProps<"a">) => (
-                  <button
-                    onClick={() => { if (href) open(href); }}
-                    className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
-                  >
-                    {children}
-                  </button>
-                ),
-              }}
-            >
-              {sheet.body}
-            </ReactMarkdown>
-          </div>
-        </div>
-      )}
-    </>
+    <div className="px-6 py-4 border-b border-border">
+      <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">
+        Knowledge Sheet
+      </h3>
+      <div className="prose prose-invert prose-sm max-w-none text-ink-dim">
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            a: ({ href, children }: ComponentProps<"a">) => (
+              <button
+                onClick={() => { if (href) open(href); }}
+                className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
+              >
+                {children}
+              </button>
+            ),
+            table: ({ children }: ComponentProps<"table">) => (
+              <table className="w-full text-sm border-collapse">{children}</table>
+            ),
+            th: ({ children }: ComponentProps<"th">) => (
+              <th className="text-left px-2 py-1.5 text-xxs text-muted uppercase border-b border-border font-medium">
+                {children}
+              </th>
+            ),
+            td: ({ children }: ComponentProps<"td">) => (
+              <td className="px-2 py-1 text-sm border-b border-border/50">{children}</td>
+            ),
+          }}
+        >
+          {body}
+        </ReactMarkdown>
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAppStore } from "../store";
 import {
   cloneBomTemplate,
@@ -29,7 +30,7 @@ export function BomTemplates() {
   const selectBom = useAppStore((s) => s.selectBom);
   const loadBomDetail = useAppStore((s) => s.loadBomDetail);
   const removeBomTemplate = useAppStore((s) => s.removeBomTemplate);
-  const selectMaterial = useAppStore((s) => s.selectMaterial);
+  const navigate = useNavigate();
   const allMaterials = useAppStore((s) => s.allMaterials);
   const loadAllMaterials = useAppStore((s) => s.loadAllMaterials);
 
@@ -302,7 +303,7 @@ export function BomTemplates() {
                     >
                       <td className="py-1.5 pr-2">
                         <button
-                          onClick={() => selectMaterial(item.material_id)}
+                          onClick={() => navigate(`/material/${item.material_id}`)}
                           className="text-blue-400 hover:text-blue-300 hover:underline text-left"
                         >
                           {item.material_name}

@@ -83,6 +83,17 @@ pub fn run() {
             commands::add_bom_item,
             commands::update_bom_item,
             commands::remove_bom_item,
+            commands::search_materials,
+            commands::list_material_specs,
+            commands::upsert_material_spec,
+            commands::delete_material_spec,
+            commands::list_price_tiers,
+            commands::upsert_price_tier,
+            commands::delete_price_tier,
+            commands::list_certifications,
+            commands::upsert_certification,
+            commands::delete_certification,
+            commands::list_subcategories,
         ])
         .run(tauri::generate_context!())
         .expect("failed to run tauri application");

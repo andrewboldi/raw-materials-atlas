@@ -29,6 +29,9 @@ export interface Material {
   is_active: boolean;
   display_order: number;
   unit_multiplier: number;
+  image_path: string | null;
+  subcategory: string | null;
+  description: string | null;
 }
 
 export interface PricePoint {
@@ -66,6 +69,35 @@ export interface Supplier {
   min_order_unit: string | null;
   min_order_usd: number | null;
   notes: string | null;
+  lead_time_days: number | null;
+  lead_time_notes: string | null;
+}
+
+export interface MaterialSpec {
+  material_id: string;
+  spec_key: string;
+  spec_value: string;
+  spec_unit: string | null;
+  sort_order: number;
+}
+
+export interface PriceTier {
+  id: number;
+  material_id: string;
+  supplier_id: number | null;
+  min_qty: number;
+  max_qty: number | null;
+  unit: string;
+  price_usd: number;
+  notes: string | null;
+}
+
+export interface Certification {
+  id: number;
+  material_id: string;
+  name: string;
+  standard: string | null;
+  notes: string | null;
 }
 
 export interface IndustryUse {
@@ -97,6 +129,9 @@ export interface MaterialDetailResponse {
   last_refresh_at: string | null;
   last_refresh_ok: boolean;
   last_refresh_error: string | null;
+  specs: MaterialSpec[];
+  price_tiers: PriceTier[];
+  certifications: Certification[];
 }
 
 export interface BomTemplate {

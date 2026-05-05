@@ -1,0 +1,119 @@
+import { useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useAppStore } from "../store";
+import { Breadcrumb } from "../components/Breadcrumb";
+import { MaterialCard } from "../components/MaterialCard";
+import { getCategoryIcon } from "../assets/materialIcons";
+import type { Category } from "../types";
+
+const CATEGORY_LABELS: Record<string, string> = {
+  metals: "Metals",
+  electronics: "Electronics",
+  polymers: "Polymers",
+  construction: "Construction",
+  chemicals: "Chemicals",
+};
+
+export function CategoryView() {
+  const { cat } = useParams<{ cat: string }>();
+  const materials = useAppStore((s) => s.materials);
+  const [selectedSub, setSelectedSub] = useState<string | null>(null);
+
+  const categoryMaterials = useMemo(
+    () => materials.filter((mv) => mv.material.category === cat),
+    [materials, cat],
+  );
+
+  const subcategories = useMemo(() => {
+    const subs = new Set<string>();
+    for (const mv of categoryMaterials) {
+      if (mv.material.subcategory) subs.add(mv.material.subcategory);
+    }
+    return Array.from(subs).sort();
+  }, [categoryMaterials]);
+
+  const filtered = useMemo(() => {
+    if (!selectedSub) return categoryMaterials;
+    return categoryMaterials.filter((mv) => mv.material.subcategory === selectedSub);
+  }, [categoryMaterials, selectedSub]);
+
+  if (!cat) return null;
+
+  const label = CATEGORY_LABELS[cat] ?? cat;
+  const crumbs = [
+    { label: "Catalog", to: "/" },
+    { label },
+  ];
+
+  return (
+    <div className="h-full flex">
+      {/* Subcategory sidebar */}
+      {subcategories.length > 1 && (
+        <div className="w-48 border-r border-border bg-surface shrink-0 overflow-y-auto">
+          <div className="p-3">
+            <div className="flex items-center gap-2 mb-3">
+              <img
+                src={getCategoryIcon(cat as Category)}
+                alt=""
+                className="w-6 h-6 opacity-70"
+              />
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                {label}
+              </span>
+            </div>
+            <button
+              onClick={() => setSelectedSub(null)}
+              className={`block w-full text-left px-2 py-1.5 text-xs rounded transition-colors cursor-pointer ${
+                selectedSub === null
+                  ? "bg-surface-2 text-ink font-medium"
+                  : "text-muted hover:text-ink hover:bg-surface-2"
+              }`}
+            >
+              All ({categoryMaterials.length})
+            </button>
+            {subcategories.map((sub) => {
+              const count = categoryMaterials.filter(
+                (mv) => mv.material.subcategory === sub,
+              ).length;
+              return (
+                <button
+                  key={sub}
+                  onClick={() => setSelectedSub(sub === selectedSub ? null : sub)}
+                  className={`block w-full text-left px-2 py-1.5 text-xs rounded transition-colors cursor-pointer capitalize ${
+                    selectedSub === sub
+                      ? "bg-surface-2 text-ink font-medium"
+                      : "text-muted hover:text-ink hover:bg-surface-2"
+                  }`}
+                >
+                  {sub.replace(/-/g, " ")} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Main grid */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="px-4 py-3 border-b border-border">
+          <Breadcrumb crumbs={crumbs} />
+          <h2 className="text-lg font-bold mt-1">{label}</h2>
+          <p className="text-xs text-muted mt-0.5">
+            {filtered.length} material{filtered.length !== 1 ? "s" : ""}
+            {selectedSub && ` in ${selectedSub.replace(/-/g, " ")}`}
+          </p>
+        </div>
+        <div className="p-4 grid grid-cols-2 gap-3">
+          {filtered.map((mv) => (
+            <MaterialCard key={mv.material.id} view={mv} />
+          ))}
+          {filtered.length === 0 && (
+            <div className="col-span-2 py-12 text-center text-muted text-sm">
+              No materials in this category
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -28,3 +28,45 @@ body,
 ::-webkit-scrollbar-thumb:hover {
   background: theme("colors.muted");
 }
+
+/* Prose styling for knowledge sheets */
+.prose h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: theme("colors.ink");
+}
+.prose h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.375rem;
+  color: theme("colors.ink");
+}
+.prose p {
+  margin-top: 0.375rem;
+  margin-bottom: 0.375rem;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.25rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+.prose li {
+  margin-top: 0.125rem;
+  margin-bottom: 0.125rem;
+}
+.prose strong {
+  color: theme("colors.ink");
+}
+
+/* Pulse animation for loading skeleton */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

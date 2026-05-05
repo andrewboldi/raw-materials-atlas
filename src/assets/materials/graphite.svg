@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <polygon points="100,20 175,55 175,145 100,180 25,145 25,55" fill="none" stroke="#d4d4d4" stroke-width="4"/>
+  <text x="100" y="108" text-anchor="middle" fill="#d4d4d4" font-family="sans-serif" font-size="52" font-weight="bold">C</text>
+  <line x1="60" y1="135" x2="90" y2="155" stroke="#d4d4d4" stroke-width="1.5" opacity="0.5"/>
+  <line x1="90" y1="135" x2="120" y2="155" stroke="#d4d4d4" stroke-width="1.5" opacity="0.5"/>
+  <line x1="60" y1="135" x2="90" y2="135" stroke="#d4d4d4" stroke-width="1.5" opacity="0.5"/>
+  <line x1="90" y1="155" x2="120" y2="155" stroke="#d4d4d4" stroke-width="1.5" opacity="0.5"/>
+</svg>

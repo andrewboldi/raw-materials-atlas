@@ -11,8 +11,8 @@ use rusqlite_migration::{Migrations, M};
 
 use crate::error::Result;
 use crate::models::{
-    BomItem, BomItemView, BomTemplate, Category, IndustryUse, Material, PricePoint,
-    RelatedMaterial, RefreshOutcome, SourceType, Supplier, Tag,
+    BomItem, BomItemView, BomTemplate, Category, Certification, IndustryUse, Material,
+    MaterialSpec, PricePoint, PriceTier, RelatedMaterial, RefreshOutcome, SourceType, Supplier, Tag,
 };
 
 /// Thread-safe handle to the SQLite database. Cloning is cheap (Arc).
@@ -47,7 +47,7 @@ impl Db {
     }
 
     fn migrations() -> Migrations<'static> {
-        Migrations::new(vec![M::up(SCHEMA_V1)])
+        Migrations::new(vec![M::up(SCHEMA_V1), M::up(SCHEMA_V2)])
     }
 
     /// Borrow the underlying connection for a synchronous closure. The lock is
@@ -66,7 +66,8 @@ impl Db {
         self.with_conn(|c| {
             let mut stmt = c.prepare(
                 "SELECT id, parent_id, name, category, unit, source_type, source_config,
-                        knowledge_path, is_active, display_order, unit_multiplier
+                        knowledge_path, is_active, display_order, unit_multiplier,
+                        image_path, subcategory, description
                  FROM materials WHERE is_active = 1
                  ORDER BY category, display_order, name",
             )?;
@@ -81,7 +82,8 @@ impl Db {
         self.with_conn(|c| {
             let mut stmt = c.prepare(
                 "SELECT id, parent_id, name, category, unit, source_type, source_config,
-                        knowledge_path, is_active, display_order, unit_multiplier
+                        knowledge_path, is_active, display_order, unit_multiplier,
+                        image_path, subcategory, description
                  FROM materials
                  ORDER BY category, display_order, name",
             )?;
@@ -96,7 +98,8 @@ impl Db {
         self.with_conn(|c| {
             let mut stmt = c.prepare(
                 "SELECT id, parent_id, name, category, unit, source_type, source_config,
-                        knowledge_path, is_active, display_order, unit_multiplier
+                        knowledge_path, is_active, display_order, unit_multiplier,
+                        image_path, subcategory, description
                  FROM materials WHERE id = ?1",
             )?;
             let row = stmt
@@ -110,8 +113,9 @@ impl Db {
         self.with_conn(|c| {
             c.execute(
                 "INSERT INTO materials (id, parent_id, name, category, unit, source_type,
-                    source_config, knowledge_path, is_active, display_order, unit_multiplier)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+                    source_config, knowledge_path, is_active, display_order, unit_multiplier,
+                    image_path, subcategory, description)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
                  ON CONFLICT(id) DO UPDATE SET
                     parent_id = excluded.parent_id,
                     name = excluded.name,
@@ -122,7 +126,10 @@ impl Db {
                     knowledge_path = excluded.knowledge_path,
                     is_active = excluded.is_active,
                     display_order = excluded.display_order,
-                    unit_multiplier = excluded.unit_multiplier",
+                    unit_multiplier = excluded.unit_multiplier,
+                    image_path = excluded.image_path,
+                    subcategory = excluded.subcategory,
+                    description = excluded.description",
                 params![
                     m.id,
                     m.parent_id,
@@ -135,6 +142,9 @@ impl Db {
                     m.is_active as i64,
                     m.display_order,
                     m.unit_multiplier,
+                    m.image_path,
+                    m.subcategory,
+                    m.description,
                 ],
             )?;
             Ok(())
@@ -317,21 +327,22 @@ impl Db {
             if s.id > 0 {
                 c.execute(
                     "UPDATE suppliers SET material_id=?1, name=?2, url=?3, min_order_qty=?4,
-                        min_order_unit=?5, min_order_usd=?6, notes=?7 WHERE id=?8",
+                        min_order_unit=?5, min_order_usd=?6, notes=?7,
+                        lead_time_days=?8, lead_time_notes=?9 WHERE id=?10",
                     params![
                         s.material_id, s.name, s.url, s.min_order_qty, s.min_order_unit,
-                        s.min_order_usd, s.notes, s.id
+                        s.min_order_usd, s.notes, s.lead_time_days, s.lead_time_notes, s.id
                     ],
                 )?;
                 Ok(s.id)
             } else {
                 c.execute(
                     "INSERT INTO suppliers (material_id, name, url, min_order_qty,
-                        min_order_unit, min_order_usd, notes)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                        min_order_unit, min_order_usd, notes, lead_time_days, lead_time_notes)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
                     params![
                         s.material_id, s.name, s.url, s.min_order_qty, s.min_order_unit,
-                        s.min_order_usd, s.notes
+                        s.min_order_usd, s.notes, s.lead_time_days, s.lead_time_notes
                     ],
                 )?;
                 Ok(c.last_insert_rowid())
@@ -343,7 +354,7 @@ impl Db {
         self.with_conn(|c| {
             let mut stmt = c.prepare(
                 "SELECT id, material_id, name, url, min_order_qty, min_order_unit,
-                        min_order_usd, notes
+                        min_order_usd, notes, lead_time_days, lead_time_notes
                  FROM suppliers WHERE material_id = ?1
                  ORDER BY COALESCE(min_order_usd, 1e12), name",
             )?;
@@ -358,6 +369,8 @@ impl Db {
                         min_order_unit: r.get(5)?,
                         min_order_usd: r.get(6)?,
                         notes: r.get(7)?,
+                        lead_time_days: r.get(8)?,
+                        lead_time_notes: r.get(9)?,
                     })
                 })?
                 .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -636,6 +649,251 @@ impl Db {
             Ok(())
         })
     }
+
+    // ── MaterialSpec methods ─────────────────────────────────────────────
+
+    pub fn list_material_specs(&self, material_id: &str) -> Result<Vec<MaterialSpec>> {
+        self.with_conn(|c| {
+            let mut stmt = c.prepare(
+                "SELECT material_id, spec_key, spec_value, spec_unit, sort_order
+                 FROM material_specs WHERE material_id = ?1
+                 ORDER BY sort_order, spec_key",
+            )?;
+            let rows = stmt
+                .query_map([material_id], |r| {
+                    Ok(MaterialSpec {
+                        material_id: r.get(0)?,
+                        spec_key: r.get(1)?,
+                        spec_value: r.get(2)?,
+                        spec_unit: r.get(3)?,
+                        sort_order: r.get(4)?,
+                    })
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(rows)
+        })
+    }
+
+    pub fn upsert_material_spec(&self, spec: &MaterialSpec) -> Result<()> {
+        self.with_conn(|c| {
+            c.execute(
+                "INSERT INTO material_specs (material_id, spec_key, spec_value, spec_unit, sort_order)
+                 VALUES (?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT(material_id, spec_key) DO UPDATE SET
+                    spec_value = excluded.spec_value,
+                    spec_unit = excluded.spec_unit,
+                    sort_order = excluded.sort_order",
+                params![spec.material_id, spec.spec_key, spec.spec_value, spec.spec_unit, spec.sort_order],
+            )?;
+            Ok(())
+        })
+    }
+
+    pub fn delete_material_spec(&self, material_id: &str, spec_key: &str) -> Result<()> {
+        self.with_conn(|c| {
+            c.execute(
+                "DELETE FROM material_specs WHERE material_id = ?1 AND spec_key = ?2",
+                params![material_id, spec_key],
+            )?;
+            Ok(())
+        })
+    }
+
+    // ── PriceTier methods ────────────────────────────────────────────────
+
+    pub fn list_price_tiers(&self, material_id: &str) -> Result<Vec<PriceTier>> {
+        self.with_conn(|c| {
+            let mut stmt = c.prepare(
+                "SELECT id, material_id, supplier_id, min_qty, max_qty, unit, price_usd, notes
+                 FROM price_tiers WHERE material_id = ?1
+                 ORDER BY min_qty",
+            )?;
+            let rows = stmt
+                .query_map([material_id], |r| {
+                    Ok(PriceTier {
+                        id: r.get(0)?,
+                        material_id: r.get(1)?,
+                        supplier_id: r.get(2)?,
+                        min_qty: r.get(3)?,
+                        max_qty: r.get(4)?,
+                        unit: r.get(5)?,
+                        price_usd: r.get(6)?,
+                        notes: r.get(7)?,
+                    })
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(rows)
+        })
+    }
+
+    pub fn upsert_price_tier(&self, tier: &PriceTier) -> Result<i64> {
+        self.with_conn(|c| {
+            if tier.id > 0 {
+                c.execute(
+                    "UPDATE price_tiers SET material_id=?1, supplier_id=?2, min_qty=?3,
+                        max_qty=?4, unit=?5, price_usd=?6, notes=?7 WHERE id=?8",
+                    params![
+                        tier.material_id, tier.supplier_id, tier.min_qty, tier.max_qty,
+                        tier.unit, tier.price_usd, tier.notes, tier.id
+                    ],
+                )?;
+                Ok(tier.id)
+            } else {
+                c.execute(
+                    "INSERT INTO price_tiers (material_id, supplier_id, min_qty, max_qty, unit, price_usd, notes)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                    params![
+                        tier.material_id, tier.supplier_id, tier.min_qty, tier.max_qty,
+                        tier.unit, tier.price_usd, tier.notes
+                    ],
+                )?;
+                Ok(c.last_insert_rowid())
+            }
+        })
+    }
+
+    pub fn delete_price_tier(&self, id: i64) -> Result<()> {
+        self.with_conn(|c| {
+            c.execute("DELETE FROM price_tiers WHERE id = ?1", params![id])?;
+            Ok(())
+        })
+    }
+
+    // ── Certification methods ────────────────────────────────────────────
+
+    pub fn list_certifications(&self, material_id: &str) -> Result<Vec<Certification>> {
+        self.with_conn(|c| {
+            let mut stmt = c.prepare(
+                "SELECT id, material_id, name, standard, notes
+                 FROM certifications WHERE material_id = ?1
+                 ORDER BY name",
+            )?;
+            let rows = stmt
+                .query_map([material_id], |r| {
+                    Ok(Certification {
+                        id: r.get(0)?,
+                        material_id: r.get(1)?,
+                        name: r.get(2)?,
+                        standard: r.get(3)?,
+                        notes: r.get(4)?,
+                    })
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(rows)
+        })
+    }
+
+    pub fn upsert_certification(&self, cert: &Certification) -> Result<i64> {
+        self.with_conn(|c| {
+            if cert.id > 0 {
+                c.execute(
+                    "UPDATE certifications SET material_id=?1, name=?2, standard=?3, notes=?4
+                     WHERE id=?5",
+                    params![cert.material_id, cert.name, cert.standard, cert.notes, cert.id],
+                )?;
+                Ok(cert.id)
+            } else {
+                c.execute(
+                    "INSERT INTO certifications (material_id, name, standard, notes)
+                     VALUES (?1, ?2, ?3, ?4)",
+                    params![cert.material_id, cert.name, cert.standard, cert.notes],
+                )?;
+                Ok(c.last_insert_rowid())
+            }
+        })
+    }
+
+    pub fn delete_certification(&self, id: i64) -> Result<()> {
+        self.with_conn(|c| {
+            c.execute("DELETE FROM certifications WHERE id = ?1", params![id])?;
+            Ok(())
+        })
+    }
+
+    // ── Subcategories ────────────────────────────────────────────────────
+
+    pub fn list_subcategories(&self, category: &str) -> Result<Vec<String>> {
+        self.with_conn(|c| {
+            let mut stmt = c.prepare(
+                "SELECT DISTINCT subcategory FROM materials
+                 WHERE category = ?1 AND subcategory IS NOT NULL
+                 ORDER BY subcategory",
+            )?;
+            let rows = stmt
+                .query_map([category], |r| r.get::<_, String>(0))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(rows)
+        })
+    }
+
+    // ── FTS search ───────────────────────────────────────────────────────
+
+    pub fn search_materials(&self, query: &str) -> Result<Vec<String>> {
+        self.with_conn(|c| {
+            // Check if FTS table exists
+            let has_fts: bool = c
+                .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='materials_fts'")?
+                .query_row([], |r| r.get::<_, i64>(0))
+                .optional()?
+                .is_some();
+            if !has_fts {
+                // Fallback: LIKE search on name
+                let pattern = format!("%{query}%");
+                let mut stmt = c.prepare(
+                    "SELECT id FROM materials WHERE name LIKE ?1 ORDER BY name",
+                )?;
+                let rows = stmt
+                    .query_map([&pattern], |r| r.get::<_, String>(0))?
+                    .collect::<rusqlite::Result<Vec<_>>>()?;
+                return Ok(rows);
+            }
+            let mut stmt = c.prepare(
+                "SELECT material_id FROM materials_fts WHERE materials_fts MATCH ?1",
+            )?;
+            let rows = stmt
+                .query_map([query], |r| r.get::<_, String>(0))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(rows)
+        })
+    }
+
+    pub fn rebuild_fts(&self) -> Result<()> {
+        self.with_conn_mut(|c| {
+            let tx = c.transaction()?;
+            // Create FTS table if it doesn't exist
+            tx.execute_batch(
+                "CREATE VIRTUAL TABLE IF NOT EXISTS materials_fts USING fts5(
+                    material_id UNINDEXED,
+                    name,
+                    category,
+                    subcategory,
+                    tags,
+                    specs,
+                    knowledge_body
+                );"
+            )?;
+            tx.execute("DELETE FROM materials_fts", [])?;
+            tx.execute_batch(
+                "INSERT INTO materials_fts (material_id, name, category, subcategory, tags, specs, knowledge_body)
+                 SELECT
+                     m.id,
+                     m.name,
+                     m.category,
+                     COALESCE(m.subcategory, ''),
+                     COALESCE((SELECT GROUP_CONCAT(t.label, ' ')
+                               FROM material_tags mt
+                               JOIN tags t ON t.id = mt.tag_id
+                               WHERE mt.material_id = m.id), ''),
+                     COALESCE((SELECT GROUP_CONCAT(ms.spec_key || ' ' || ms.spec_value, ' ')
+                               FROM material_specs ms
+                               WHERE ms.material_id = m.id), ''),
+                     ''
+                 FROM materials m;"
+            )?;
+            tx.commit()?;
+            Ok(())
+        })
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -687,6 +945,9 @@ fn material_from_row(r: &Row<'_>) -> rusqlite::Result<Material> {
         is_active: r.get::<_, i64>(8)? != 0,
         display_order: r.get(9)?,
         unit_multiplier: multiplier_raw.unwrap_or(1.0),
+        image_path: r.get(11)?,
+        subcategory: r.get(12)?,
+        description: r.get(13)?,
     })
 }
 
@@ -823,6 +1084,45 @@ CREATE TABLE refresh_log (
 CREATE INDEX idx_refresh_log_material ON refresh_log(material_id, refreshed_at DESC);
 "#;
 
+const SCHEMA_V2: &str = "
+ALTER TABLE materials ADD COLUMN image_path TEXT;
+ALTER TABLE materials ADD COLUMN subcategory TEXT;
+ALTER TABLE materials ADD COLUMN description TEXT;
+ALTER TABLE suppliers ADD COLUMN lead_time_days INTEGER;
+ALTER TABLE suppliers ADD COLUMN lead_time_notes TEXT;
+
+CREATE TABLE material_specs (
+    material_id TEXT NOT NULL REFERENCES materials(id) ON DELETE CASCADE,
+    spec_key TEXT NOT NULL,
+    spec_value TEXT NOT NULL,
+    spec_unit TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (material_id, spec_key)
+);
+CREATE INDEX idx_specs_key ON material_specs(spec_key);
+
+CREATE TABLE price_tiers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    material_id TEXT NOT NULL REFERENCES materials(id) ON DELETE CASCADE,
+    supplier_id INTEGER REFERENCES suppliers(id) ON DELETE CASCADE,
+    min_qty REAL NOT NULL,
+    max_qty REAL,
+    unit TEXT NOT NULL,
+    price_usd REAL NOT NULL,
+    notes TEXT
+);
+CREATE INDEX idx_price_tiers_material ON price_tiers(material_id);
+
+CREATE TABLE certifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    material_id TEXT NOT NULL REFERENCES materials(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    standard TEXT,
+    notes TEXT
+);
+CREATE INDEX idx_certs_material ON certifications(material_id);
+";
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -853,6 +1153,9 @@ mod tests {
             is_active: true,
             display_order: 1,
             unit_multiplier: 1.0,
+            image_path: None,
+            subcategory: None,
+            description: None,
         };
         db.upsert_material(&m).unwrap();
         let listed = db.list_active_materials().unwrap();
@@ -875,6 +1178,9 @@ mod tests {
             is_active: true,
             display_order: 2,
             unit_multiplier: 1.0,
+            image_path: None,
+            subcategory: None,
+            description: None,
         };
         db.upsert_material(&m).unwrap();
         let pts = vec![

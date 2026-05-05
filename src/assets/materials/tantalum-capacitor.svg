@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <line x1="100" y1="30" x2="100" y2="70" stroke="#d4d4d4" stroke-width="3"/>
+  <line x1="60" y1="70" x2="140" y2="70" stroke="#d4d4d4" stroke-width="4"/>
+  <line x1="60" y1="95" x2="140" y2="95" stroke="#d4d4d4" stroke-width="4"/>
+  <line x1="100" y1="95" x2="100" y2="135" stroke="#d4d4d4" stroke-width="3"/>
+  <text x="100" y="170" text-anchor="middle" fill="#d4d4d4" font-family="sans-serif" font-size="24" font-weight="bold">Ta</text>
+</svg>

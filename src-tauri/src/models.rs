@@ -111,6 +111,9 @@ pub struct Material {
     /// but kept on the struct for ergonomics.
     #[serde(default)]
     pub unit_multiplier: f64,
+    pub image_path: Option<String>,
+    pub subcategory: Option<String>,
+    pub description: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -152,6 +155,8 @@ pub struct Supplier {
     pub min_order_unit: Option<String>,
     pub min_order_usd: Option<f64>,
     pub notes: Option<String>,
+    pub lead_time_days: Option<i64>,
+    pub lead_time_notes: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -169,6 +174,36 @@ pub struct RelatedMaterial {
     pub material_id: String,
     pub related_id: String,
     pub relation: String,
+    pub notes: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MaterialSpec {
+    pub material_id: String,
+    pub spec_key: String,
+    pub spec_value: String,
+    pub spec_unit: Option<String>,
+    pub sort_order: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PriceTier {
+    pub id: i64,
+    pub material_id: String,
+    pub supplier_id: Option<i64>,
+    pub min_qty: f64,
+    pub max_qty: Option<f64>,
+    pub unit: String,
+    pub price_usd: f64,
+    pub notes: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Certification {
+    pub id: i64,
+    pub material_id: String,
+    pub name: String,
+    pub standard: Option<String>,
     pub notes: Option<String>,
 }
 

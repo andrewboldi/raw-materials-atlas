@@ -10,8 +10,8 @@ use serde::Deserialize;
 use crate::db::Db;
 use crate::error::{Error, Result};
 use crate::models::{
-    BomItem, BomTemplate, Category, IndustryUse, Material, RelatedMaterial, SourceType, Supplier,
-    Tag,
+    BomItem, BomTemplate, Category, Certification, IndustryUse, Material, PriceTier,
+    RelatedMaterial, SourceType, Supplier, Tag,
 };
 
 /// Locate the `seed/` directory regardless of whether we're running from
@@ -51,6 +51,10 @@ struct SeedFile {
     related_materials: Vec<SeedRelated>,
     #[serde(default)]
     bom_templates: Vec<SeedBomTemplate>,
+    #[serde(default)]
+    price_tiers: Vec<SeedPriceTier>,
+    #[serde(default)]
+    certifications: Vec<SeedCertification>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -79,6 +83,10 @@ struct SeedMaterial {
     unit_multiplier: f64,
     #[serde(default)]
     tags: Vec<String>,
+    #[serde(default)]
+    subcategory: Option<String>,
+    #[serde(default)]
+    description: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -133,6 +141,28 @@ struct SeedBomItem {
     material_id: String,
     qty: f64,
     unit: String,
+    #[serde(default)]
+    notes: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct SeedPriceTier {
+    material_id: String,
+    min_qty: f64,
+    #[serde(default)]
+    max_qty: Option<f64>,
+    unit: String,
+    price_usd: f64,
+    #[serde(default)]
+    notes: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct SeedCertification {
+    material_id: String,
+    name: String,
+    #[serde(default)]
+    standard: Option<String>,
     #[serde(default)]
     notes: Option<String>,
 }
@@ -195,6 +225,9 @@ fn apply_seed_data(db: &Db, seed: &SeedFile) -> Result<SeedSummary> {
             is_active: sm.is_active,
             display_order: sm.display_order,
             unit_multiplier: sm.unit_multiplier,
+            image_path: None,
+            subcategory: sm.subcategory.clone(),
+            description: sm.description.clone(),
         };
         db.upsert_material(&m)?;
         if !sm.tags.is_empty() {
@@ -217,6 +250,8 @@ fn apply_seed_data(db: &Db, seed: &SeedFile) -> Result<SeedSummary> {
             min_order_unit: ss.min_order_unit.clone(),
             min_order_usd: ss.min_order_usd,
             notes: ss.notes.clone(),
+            lead_time_days: None,
+            lead_time_notes: None,
         };
         db.upsert_supplier(&supplier)?;
     }
@@ -266,6 +301,31 @@ fn apply_seed_data(db: &Db, seed: &SeedFile) -> Result<SeedSummary> {
         }
     }
 
+    for st in &seed.price_tiers {
+        let tier = PriceTier {
+            id: 0,
+            material_id: st.material_id.clone(),
+            supplier_id: None,
+            min_qty: st.min_qty,
+            max_qty: st.max_qty,
+            unit: st.unit.clone(),
+            price_usd: st.price_usd,
+            notes: st.notes.clone(),
+        };
+        db.upsert_price_tier(&tier)?;
+    }
+
+    for sc in &seed.certifications {
+        let cert = Certification {
+            id: 0,
+            material_id: sc.material_id.clone(),
+            name: sc.name.clone(),
+            standard: sc.standard.clone(),
+            notes: sc.notes.clone(),
+        };
+        db.upsert_certification(&cert)?;
+    }
+
     Ok(SeedSummary {
         materials: seed.materials.len(),
         tags: seed.tags.len(),
@@ -304,6 +364,8 @@ mod tests {
                 display_order: 1,
                 unit_multiplier: 1.0,
                 tags: vec!["conductor".into(), "structural".into()],
+                subcategory: Some("base-metals".into()),
+                description: Some("A ductile metal with excellent conductivity.".into()),
             }],
             tags: vec![
                 Tag {
@@ -322,6 +384,8 @@ mod tests {
             industry_uses: vec![],
             related_materials: vec![],
             bom_templates: vec![],
+            price_tiers: vec![],
+            certifications: vec![],
         };
         let s = apply_seed_data(&db, &seed).unwrap();
         assert_eq!(s.materials, 1);
@@ -349,6 +413,8 @@ mod tests {
                 display_order: 0,
                 unit_multiplier: 1.0,
                 tags: vec![],
+                subcategory: None,
+                description: None,
             }],
             tags: vec![],
             material_tags: vec![],
@@ -356,6 +422,8 @@ mod tests {
             industry_uses: vec![],
             related_materials: vec![],
             bom_templates: vec![],
+            price_tiers: vec![],
+            certifications: vec![],
         };
         assert!(apply_seed_data(&db, &seed).is_err());
     }

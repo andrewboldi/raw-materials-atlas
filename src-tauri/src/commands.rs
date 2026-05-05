@@ -8,8 +8,9 @@ use crate::db::Db;
 use crate::error::{Error, Result};
 use crate::fetcher;
 use crate::models::{
-    BomDetailResponse, BomItem, BomItemView, BomTemplate, IndustryUse, Material, MaterialView,
-    PricePoint, RefreshOutcome, RefreshSummary, RelatedMaterial, Supplier, Tag,
+    BomDetailResponse, BomItem, BomItemView, BomTemplate, Certification, IndustryUse, Material,
+    MaterialSpec, MaterialView, PricePoint, PriceTier, RefreshOutcome, RefreshSummary,
+    RelatedMaterial, Supplier, Tag,
 };
 use crate::state::AppState;
 use crate::stats;
@@ -43,6 +44,10 @@ pub async fn get_material_detail(
         let z = stats::z_score_1y(&history);
         let change_1d = stats::change_pct_1d(&history);
 
+        let specs = db.list_material_specs(&id)?;
+        let price_tiers = db.list_price_tiers(&id)?;
+        let certifications = db.list_certifications(&id)?;
+
         let variants = if mat.parent_id.is_none() {
             let all = db.list_active_materials()?;
             all.into_iter()
@@ -65,6 +70,9 @@ pub async fn get_material_detail(
             last_refresh_at: last_refresh.as_ref().map(|r| r.refreshed_at.to_rfc3339()),
             last_refresh_ok: last_refresh.as_ref().map(|r| r.ok).unwrap_or(true),
             last_refresh_error: last_refresh.and_then(|r| r.error),
+            specs,
+            price_tiers,
+            certifications,
         })
     })
     .await?
@@ -293,6 +301,9 @@ pub struct MaterialDetailResponse {
     pub last_refresh_at: Option<String>,
     pub last_refresh_ok: bool,
     pub last_refresh_error: Option<String>,
+    pub specs: Vec<MaterialSpec>,
+    pub price_tiers: Vec<PriceTier>,
+    pub certifications: Vec<Certification>,
 }
 
 // ── Catalog CRUD commands ─────────────────────────────────────────────
@@ -486,4 +497,111 @@ pub async fn remove_bom_item(
 ) -> Result<()> {
     let db = state.db.clone();
     tokio::task::spawn_blocking(move || db.remove_bom_item(&bom_id, &material_id)).await?
+}
+
+// ── V2 commands ──────────────────────────────────────────────────────
+
+#[tauri::command]
+pub async fn search_materials(
+    query: String,
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<MaterialView>> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || {
+        let ids = db.search_materials(&query)?;
+        let all_views = build_views(&db)?;
+        Ok(all_views.into_iter().filter(|v| ids.contains(&v.material.id)).collect())
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn list_material_specs(
+    id: String,
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<MaterialSpec>> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.list_material_specs(&id)).await?
+}
+
+#[tauri::command]
+pub async fn upsert_material_spec(
+    spec: MaterialSpec,
+    state: tauri::State<'_, AppState>,
+) -> Result<()> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.upsert_material_spec(&spec)).await?
+}
+
+#[tauri::command]
+pub async fn delete_material_spec(
+    material_id: String,
+    spec_key: String,
+    state: tauri::State<'_, AppState>,
+) -> Result<()> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.delete_material_spec(&material_id, &spec_key)).await?
+}
+
+#[tauri::command]
+pub async fn list_price_tiers(
+    material_id: String,
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<PriceTier>> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.list_price_tiers(&material_id)).await?
+}
+
+#[tauri::command]
+pub async fn upsert_price_tier(
+    tier: PriceTier,
+    state: tauri::State<'_, AppState>,
+) -> Result<i64> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.upsert_price_tier(&tier)).await?
+}
+
+#[tauri::command]
+pub async fn delete_price_tier(
+    id: i64,
+    state: tauri::State<'_, AppState>,
+) -> Result<()> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.delete_price_tier(id)).await?
+}
+
+#[tauri::command]
+pub async fn list_certifications(
+    material_id: String,
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<Certification>> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.list_certifications(&material_id)).await?
+}
+
+#[tauri::command]
+pub async fn upsert_certification(
+    cert: Certification,
+    state: tauri::State<'_, AppState>,
+) -> Result<i64> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.upsert_certification(&cert)).await?
+}
+
+#[tauri::command]
+pub async fn delete_certification(
+    id: i64,
+    state: tauri::State<'_, AppState>,
+) -> Result<()> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.delete_certification(id)).await?
+}
+
+#[tauri::command]
+pub async fn list_subcategories(
+    category: String,
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<String>> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || db.list_subcategories(&category)).await?
 }

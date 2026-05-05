@@ -7,6 +7,7 @@ export default {
         background: "#0a0a0a",
         surface: "#141414",
         "surface-2": "#1c1c1c",
+        "surface-3": "#242424",
         border: "#2a2a2a",
         muted: "#6b7280",
         ink: "#f5f5f5",

@@ -328,6 +328,9 @@ mod tests {
             is_active: true,
             display_order: 0,
             unit_multiplier: 1.0,
+            image_path: None,
+            subcategory: None,
+            description: None,
         }
     }
 
