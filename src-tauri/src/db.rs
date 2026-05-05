@@ -336,16 +336,36 @@ impl Db {
                 )?;
                 Ok(s.id)
             } else {
-                c.execute(
-                    "INSERT INTO suppliers (material_id, name, url, min_order_qty,
-                        min_order_unit, min_order_usd, notes, lead_time_days, lead_time_notes)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-                    params![
-                        s.material_id, s.name, s.url, s.min_order_qty, s.min_order_unit,
-                        s.min_order_usd, s.notes, s.lead_time_days, s.lead_time_notes
-                    ],
-                )?;
-                Ok(c.last_insert_rowid())
+                let existing: Option<i64> = c
+                    .query_row(
+                        "SELECT id FROM suppliers WHERE material_id=?1 AND name=?2 AND url=?3",
+                        params![s.material_id, s.name, s.url],
+                        |r| r.get(0),
+                    )
+                    .optional()?;
+                if let Some(id) = existing {
+                    c.execute(
+                        "UPDATE suppliers SET min_order_qty=?1, min_order_unit=?2,
+                            min_order_usd=?3, notes=?4, lead_time_days=?5,
+                            lead_time_notes=?6 WHERE id=?7",
+                        params![
+                            s.min_order_qty, s.min_order_unit, s.min_order_usd,
+                            s.notes, s.lead_time_days, s.lead_time_notes, id
+                        ],
+                    )?;
+                    Ok(id)
+                } else {
+                    c.execute(
+                        "INSERT INTO suppliers (material_id, name, url, min_order_qty,
+                            min_order_unit, min_order_usd, notes, lead_time_days, lead_time_notes)
+                         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                        params![
+                            s.material_id, s.name, s.url, s.min_order_qty, s.min_order_unit,
+                            s.min_order_usd, s.notes, s.lead_time_days, s.lead_time_notes
+                        ],
+                    )?;
+                    Ok(c.last_insert_rowid())
+                }
             }
         })
     }
@@ -438,12 +458,27 @@ impl Db {
                 )?;
                 Ok(u.id)
             } else {
-                c.execute(
-                    "INSERT INTO industry_uses (material_id, company, product, role, reference_url)
-                     VALUES (?1, ?2, ?3, ?4, ?5)",
-                    params![u.material_id, u.company, u.product, u.role, u.reference_url],
-                )?;
-                Ok(c.last_insert_rowid())
+                let existing: Option<i64> = c
+                    .query_row(
+                        "SELECT id FROM industry_uses WHERE material_id=?1 AND company IS ?2 AND product IS ?3",
+                        params![u.material_id, u.company, u.product],
+                        |r| r.get(0),
+                    )
+                    .optional()?;
+                if let Some(id) = existing {
+                    c.execute(
+                        "UPDATE industry_uses SET role=?1, reference_url=?2 WHERE id=?3",
+                        params![u.role, u.reference_url, id],
+                    )?;
+                    Ok(id)
+                } else {
+                    c.execute(
+                        "INSERT INTO industry_uses (material_id, company, product, role, reference_url)
+                         VALUES (?1, ?2, ?3, ?4, ?5)",
+                        params![u.material_id, u.company, u.product, u.role, u.reference_url],
+                    )?;
+                    Ok(c.last_insert_rowid())
+                }
             }
         })
     }
@@ -739,15 +774,30 @@ impl Db {
                 )?;
                 Ok(tier.id)
             } else {
-                c.execute(
-                    "INSERT INTO price_tiers (material_id, supplier_id, min_qty, max_qty, unit, price_usd, notes)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-                    params![
-                        tier.material_id, tier.supplier_id, tier.min_qty, tier.max_qty,
-                        tier.unit, tier.price_usd, tier.notes
-                    ],
-                )?;
-                Ok(c.last_insert_rowid())
+                let existing: Option<i64> = c
+                    .query_row(
+                        "SELECT id FROM price_tiers WHERE material_id=?1 AND min_qty=?2 AND unit=?3",
+                        params![tier.material_id, tier.min_qty, tier.unit],
+                        |r| r.get(0),
+                    )
+                    .optional()?;
+                if let Some(id) = existing {
+                    c.execute(
+                        "UPDATE price_tiers SET supplier_id=?1, max_qty=?2, price_usd=?3, notes=?4 WHERE id=?5",
+                        params![tier.supplier_id, tier.max_qty, tier.price_usd, tier.notes, id],
+                    )?;
+                    Ok(id)
+                } else {
+                    c.execute(
+                        "INSERT INTO price_tiers (material_id, supplier_id, min_qty, max_qty, unit, price_usd, notes)
+                         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                        params![
+                            tier.material_id, tier.supplier_id, tier.min_qty, tier.max_qty,
+                            tier.unit, tier.price_usd, tier.notes
+                        ],
+                    )?;
+                    Ok(c.last_insert_rowid())
+                }
             }
         })
     }
@@ -793,12 +843,27 @@ impl Db {
                 )?;
                 Ok(cert.id)
             } else {
-                c.execute(
-                    "INSERT INTO certifications (material_id, name, standard, notes)
-                     VALUES (?1, ?2, ?3, ?4)",
-                    params![cert.material_id, cert.name, cert.standard, cert.notes],
-                )?;
-                Ok(c.last_insert_rowid())
+                let existing: Option<i64> = c
+                    .query_row(
+                        "SELECT id FROM certifications WHERE material_id=?1 AND name=?2",
+                        params![cert.material_id, cert.name],
+                        |r| r.get(0),
+                    )
+                    .optional()?;
+                if let Some(id) = existing {
+                    c.execute(
+                        "UPDATE certifications SET standard=?1, notes=?2 WHERE id=?3",
+                        params![cert.standard, cert.notes, id],
+                    )?;
+                    Ok(id)
+                } else {
+                    c.execute(
+                        "INSERT INTO certifications (material_id, name, standard, notes)
+                         VALUES (?1, ?2, ?3, ?4)",
+                        params![cert.material_id, cert.name, cert.standard, cert.notes],
+                    )?;
+                    Ok(c.last_insert_rowid())
+                }
             }
         })
     }
