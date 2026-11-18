@@ -8,7 +8,7 @@ rust-version = "1.77"
 
 [lib]
 name = "raw_materials_atlas_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -50,6 +50,7 @@ panic = "abort"
 
 [profile.dev]
 incremental = true
+debug = "line-tables-only"
 
 [[bin]]
 name = "raw-materials-atlas"
