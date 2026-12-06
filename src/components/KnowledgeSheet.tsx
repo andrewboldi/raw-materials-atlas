@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { open } from "@tauri-apps/plugin-shell";
+import { openExternal } from "../platform";
 import { readKnowledgeSheet } from "../api";
 
 interface Props {
@@ -48,7 +48,7 @@ export function KnowledgeSheet({ knowledgePath }: Props) {
           components={{
             a: ({ href, children }: ComponentProps<"a">) => (
               <button
-                onClick={() => { if (href) open(href); }}
+                onClick={() => { if (href) openExternal(href); }}
                 className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
               >
                 {children}

@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:web": "vite build --base=./",
+    "prices": "node scripts/fetch_prices.ts --out public/data/prices.json",
     "preview": "vite preview",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",

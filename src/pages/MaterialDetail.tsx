@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { open } from "@tauri-apps/plugin-shell";
+import { openExternal } from "../platform";
 import { getMaterialDetail } from "../api";
 import {
   classifyZ,
@@ -216,7 +216,7 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
                   )}
                   {u.reference_url && (
                     <button
-                      onClick={() => open(u.reference_url!)}
+                      onClick={() => openExternal(u.reference_url!)}
                       className="text-blue-400 hover:text-blue-300 text-xxs cursor-pointer"
                     >
                       ref

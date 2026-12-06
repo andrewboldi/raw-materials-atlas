@@ -7,6 +7,8 @@ import { Catalog } from "./pages/Catalog";
 import { MaterialDetail } from "./pages/MaterialDetail";
 import { CategoryView } from "./pages/CategoryView";
 import { SearchBar } from "./components/SearchBar";
+import { isTauri } from "./platform";
+import { CATALOG_KEY } from "./web/backend";
 
 const navLinks = [
   { to: "/", label: "Dashboard" },
@@ -44,6 +46,7 @@ export function App() {
           </NavLink>
         ))}
         <div className="flex-1" />
+        {!isTauri && <WebEditsNote />}
         <SearchBar />
       </nav>
       <div className="flex-1 overflow-hidden">
@@ -56,5 +59,23 @@ export function App() {
         </Routes>
       </div>
     </div>
+  );
+}
+
+/** On the website, catalog and BOM edits live in this browser's storage. */
+function WebEditsNote() {
+  const reset = () => {
+    if (window.confirm("Discard your catalog and BOM edits and restore the published data?")) {
+      localStorage.removeItem(CATALOG_KEY);
+      window.location.reload();
+    }
+  };
+  return (
+    <span className="mr-3 text-xxs text-muted">
+      Edits are saved in this browser only ·{" "}
+      <button onClick={reset} className="underline hover:text-ink">
+        reset
+      </button>
+    </span>
   );
 }

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAppStore } from "../store";
 import {
   categoryColumn,
@@ -9,6 +9,7 @@ import {
 import { MaterialRow } from "../components/MaterialRow";
 import { TagFilter } from "../components/TagFilter";
 import { RefreshButton } from "../components/RefreshButton";
+import { getLastRefreshTime } from "../api";
 
 export function Dashboard() {
   const materials = useAppStore((s) => s.materials);
@@ -109,7 +110,17 @@ export function Dashboard() {
 
 function LastRefreshLabel() {
   const summary = useAppStore((s) => s.lastRefreshSummary);
-  if (!summary) return <span>No refresh yet</span>;
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  useEffect(() => {
+    if (!summary) getLastRefreshTime().then(setUpdatedAt).catch(() => {});
+  }, [summary]);
+  if (!summary) {
+    return (
+      <span>
+        {updatedAt ? `Prices updated: ${new Date(updatedAt).toLocaleString()}` : "No refresh yet"}
+      </span>
+    );
+  }
   const t = new Date(summary.finished_at);
   return (
     <span>

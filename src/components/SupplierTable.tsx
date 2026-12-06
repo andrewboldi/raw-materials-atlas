@@ -1,4 +1,4 @@
-import { open } from "@tauri-apps/plugin-shell";
+import { openExternal } from "../platform";
 import type { Supplier } from "../types";
 
 interface Props {
@@ -37,7 +37,7 @@ export function SupplierTable({ suppliers }: Props) {
             </td>
             <td className="py-1.5 text-right">
               <button
-                onClick={() => open(s.url)}
+                onClick={() => openExternal(s.url)}
                 className="text-blue-400 hover:text-blue-300 text-xxs cursor-pointer"
               >
                 Visit →

@@ -1,0 +1,62 @@
+name: Deploy website
+
+# Builds the web version of the Atlas with fresh prices and publishes it to
+# GitHub Pages: on every push to main, every 3 hours, and on demand.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Download the currently published prices
+        run: >
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/data/prices.json"
+          -o "$RUNNER_TEMP/published-prices.json" || echo "No published prices yet"
+      - name: Fetch prices
+        run: >
+          node scripts/fetch_prices.ts
+          --previous "$RUNNER_TEMP/published-prices.json"
+          --out public/data/prices.json
+      - run: pnpm build:web
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
