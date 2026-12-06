@@ -1,8 +1,7 @@
 // Price data for the web build: the file format the site loads, and the
 // fetchers that produce it (ports of src-tauri/src/fetcher/*).
 //
-// Shared by the browser backend and scripts/fetch_prices.ts, which Node runs
-// with type stripping: keep this file free of runtime imports.
+// Shared by the browser backend and the price Worker (worker/src/index.ts).
 
 import type { Material, RefreshOutcome, RefreshSummary } from "../types";
 

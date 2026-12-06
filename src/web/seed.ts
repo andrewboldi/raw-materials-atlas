@@ -1,7 +1,7 @@
 // Turns seed/materials.json into the in-memory catalog the web backend serves,
 // applying the same defaults as src-tauri/src/seed.rs.
 //
-// Also used by scripts/fetch_prices.ts (Node type stripping): no runtime imports.
+// Also used by the price Worker (worker/src/index.ts).
 
 import type {
   BomItem,

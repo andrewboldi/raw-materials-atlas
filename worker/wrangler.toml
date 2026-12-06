@@ -5,10 +5,10 @@ main = "src/index.ts"
 compatibility_date = "2025-09-01"
 
 [triggers]
-# Empty until a test request shows Yahoo answers Cloudflare; then "*/15 * * * *".
-crons = []
+# Each run refreshes the 3 materials refreshed longest ago (BATCH_SIZE in src/index.ts).
+crons = ["*/2 * * * *"]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "raw-materials-atlas"
-database_id = "TO_BE_FILLED_BY_d1_create"
+database_id = "acf350cd-3c97-4c52-ba97-2c11d7610b74"

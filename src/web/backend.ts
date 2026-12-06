@@ -1,7 +1,8 @@
 // Browser stand-in for the Tauri backend (src-tauri/src/commands.rs), used when
 // the app runs as a website. Serves the commands the UI calls from:
 //   - the catalog in seed/materials.json, with the visitor's edits kept in localStorage;
-//   - data/prices.json, published by the scheduled GitHub Action (scripts/fetch_prices.ts).
+//   - prices from the Cloudflare Worker in worker/, or the copy published with the site
+//     (see src/web/instance.ts).
 
 import type {
   BomDetailResponse,
