@@ -31,6 +31,8 @@ export interface Env {
 /** A series this long already holds most of a year; later runs fetch only what's missing. */
 const FULL_HISTORY_POINTS = 200;
 const RUN_LOG_DAYS = 30;
+/** Workers Free allows 50 subrequests per invocation; a run stops fetching well before that. */
+const MAX_FETCHES_PER_RUN = 40;
 
 const CORS = { "Access-Control-Allow-Origin": "*" };
 
@@ -56,6 +58,18 @@ export function marketMaterials(prior: PriceFile, today: string): Material[] {
     });
 }
 
+/** Fails every fetch after the first `max`; fetchYahoo doesn't retry that error, so the run winds down. */
+function budgeted(net: NetDeps, max: number): NetDeps {
+  let used = 0;
+  return {
+    ...net,
+    fetch: (url, init) =>
+      ++used > max
+        ? Promise.reject(new Error(`skipped: this run used its request budget (${max})`))
+        : net.fetch(url, init),
+  };
+}
+
 async function readSnapshot(db: D1Database) {
   return db
     .prepare("SELECT body, generated_at FROM snapshot WHERE id = 1")
@@ -66,7 +80,8 @@ async function readSnapshot(db: D1Database) {
 export async function runRefresh(env: Env, net: NetDeps, now: () => Date): Promise<PriceFile> {
   const stored = await readSnapshot(env.DB);
   const prior = stored ? (JSON.parse(stored.body) as PriceFile) : (baselineJson as unknown as PriceFile);
-  const file = await refreshPrices(marketMaterials(prior, utcDate(now())), [prior], net, now);
+  const materials = marketMaterials(prior, utcDate(now()));
+  const file = await refreshPrices(materials, [prior], budgeted(net, MAX_FETCHES_PER_RUN), now);
   const s = file.summary!;
   const errors = s.outcomes.filter((o) => !o.ok).map((o) => ({ id: o.material_id, error: o.error }));
   const cutoff = new Date(now().getTime() - RUN_LOG_DAYS * 86_400_000).toISOString();
