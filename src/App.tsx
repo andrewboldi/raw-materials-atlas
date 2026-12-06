@@ -25,8 +25,8 @@ export function App() {
   const pollPrices = useAppStore((s) => s.pollPrices);
 
   useEffect(() => {
+    pollPrices(); // the first poll is also the first load; it goes first so loadTags reuses it
     loadTags();
-    pollPrices(); // the first poll is also the first load
     const timer = window.setInterval(pollPrices, POLL_MS);
     return () => window.clearInterval(timer);
   }, [loadTags, pollPrices]);

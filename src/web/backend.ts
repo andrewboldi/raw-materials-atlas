@@ -287,6 +287,8 @@ export function createBackend(deps: BackendDeps) {
   }
 
   async function handle(cmd: string, args: Args = {}): Promise<unknown> {
+    // A reload that arrives before anything has loaded is itself the first load.
+    const firstLoad = loading === null;
     await ensureLoaded();
     switch (cmd) {
       case "list_materials":
@@ -300,8 +302,10 @@ export function createBackend(deps: BackendDeps) {
       case "get_last_refresh_time":
         return lastFullRefresh ?? (published.generated_at || null);
       case "reload_prices":
-        loading = loadPublished();
-        await loading;
+        if (!firstLoad) {
+          loading = loadPublished();
+          await loading;
+        }
         return published.generated_at || null;
       case "search_materials": {
         const q = String(args.query).toLowerCase();

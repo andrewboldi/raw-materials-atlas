@@ -143,6 +143,14 @@ describe("web backend: live polling", () => {
     expect(copper.current_price).toBe(6);
   });
 
+  it("loads prices once when the first command is a reload", async () => {
+    const { call, loadPrices } = make();
+    await Promise.all([call("reload_prices"), call("list_tags")]);
+    expect(loadPrices).toHaveBeenCalledTimes(1);
+    await call("reload_prices");
+    expect(loadPrices).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps showing the last prices when a poll fails", async () => {
     const { call, loadPrices } = make();
     await call("list_materials");
