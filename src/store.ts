@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { isTauri } from "./platform";
-import type { BomDetailResponse, BomTemplate, Material, MaterialView, RefreshSummary, Tag } from "./types";
+import type { BomDetailResponse, BomTemplate, Material, MaterialView, Tag } from "./types";
 import {
   deleteBomTemplate,
   deleteMaterial,
@@ -22,7 +22,6 @@ interface AppStore {
   activeTagFilters: Set<string>;
   selectedMaterialId: string | null;
   isRefreshing: boolean;
-  lastRefreshSummary: RefreshSummary | null;
   /** When the prices on screen were last updated at their source. */
   pricesUpdatedAt: string | null;
   error: string | null;
@@ -64,7 +63,6 @@ export const useAppStore = create<AppStore>((set, get) => ({
   activeTagFilters: new Set(),
   selectedMaterialId: null,
   isRefreshing: false,
-  lastRefreshSummary: null,
   pricesUpdatedAt: null,
   error: null,
   searchQuery: "",
@@ -134,7 +132,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
     set({ isRefreshing: true, error: null });
     try {
       const summary = await refreshAll();
-      set({ lastRefreshSummary: summary, pricesUpdatedAt: summary.finished_at });
+      set({ pricesUpdatedAt: summary.finished_at });
       await get().loadMaterials();
     } catch (e) {
       set({ error: String(e) });

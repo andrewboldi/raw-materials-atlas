@@ -14,10 +14,6 @@ const categoryIcons = import.meta.glob<string>("./categories/*.svg", {
 
 const defaultIcon = materialIcons["./materials/default.svg"] ?? "";
 
-export function getMaterialIcon(id: string): string {
-  return materialIcons[`./materials/${id}.svg`] ?? defaultIcon;
-}
-
 export function getCategoryIcon(category: Category): string {
   return categoryIcons[`./categories/${category}.svg`] ?? defaultIcon;
 }

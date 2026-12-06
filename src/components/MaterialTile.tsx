@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { classifyZ, type MaterialView, type ZBucket } from "../types";
+import { classifyZ, isMarketPriced, type MaterialView, type ZBucket } from "../types";
 import { symbolFor, symbolParts } from "../symbols";
 
 /** Tile background for a market-traded material, by price vs. its past year. */
@@ -12,10 +12,6 @@ export const HEAT: Record<ZBucket, string> = {
   strong_expensive: "bg-z-strong-expensive border-z-strong-expensive",
   insufficient: "bg-z-neutral border-border",
 };
-
-export function isMarketPriced(view: MaterialView): boolean {
-  return view.material.source_type !== "static" && view.material.source_type !== "manual";
-}
 
 /** Shrink factor so 3-, 4- and 5-letter codes fit the box a 2-letter symbol fills. */
 const LENGTH_SCALE = [1, 1, 1, 0.83, 0.69, 0.6];

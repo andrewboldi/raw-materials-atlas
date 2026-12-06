@@ -50,7 +50,7 @@ export function CategoryView() {
     <div className="h-full flex">
       {/* Subcategory sidebar */}
       {subcategories.length > 1 && (
-        <div className="w-48 border-r border-border bg-surface shrink-0 overflow-y-auto">
+        <div className="hidden md:block w-48 border-r border-border bg-surface shrink-0 overflow-y-auto">
           <div className="p-3">
             <div className="flex items-center gap-2 mb-3">
               <img

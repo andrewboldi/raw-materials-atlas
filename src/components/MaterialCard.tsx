@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { classifyZ, formatPrice, type MaterialView } from "../types";
-import { ChangeFigure, ElementSymbol, HEAT, isMarketPriced } from "./MaterialTile";
+import { classifyZ, formatPrice, isMarketPriced, type MaterialView } from "../types";
+import { ChangeFigure, ElementSymbol, HEAT } from "./MaterialTile";
 
 interface Props {
   view: MaterialView;

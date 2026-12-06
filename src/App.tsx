@@ -8,6 +8,7 @@ import { MaterialDetail } from "./pages/MaterialDetail";
 import { CategoryView } from "./pages/CategoryView";
 import { SearchBar } from "./components/SearchBar";
 import { isTauri } from "./platform";
+import { liveStatus } from "./liveStatus";
 
 const navLinks = [
   { to: "/", label: "Prices" },
@@ -72,24 +73,20 @@ export function App() {
 /** When prices last changed; the desktop app can also fetch on demand. */
 function LiveStatus() {
   const updatedAt = useAppStore((s) => s.pricesUpdatedAt);
+  const materials = useAppStore((s) => s.materials);
   const isRefreshing = useAppStore((s) => s.isRefreshing);
   const triggerRefresh = useAppStore((s) => s.triggerRefresh);
   const now = useNow(30_000);
 
-  const ageMin = updatedAt ? Math.max(0, Math.round((now - Date.parse(updatedAt)) / 60_000)) : null;
-  const fresh = ageMin !== null && ageMin <= 30;
-  const label =
-    ageMin === null
-      ? "Checking prices…"
-      : `Updated ${ageMin === 0 ? "just now" : ageMin < 120 ? `${ageMin} min ago` : ageMin < 48 * 60 ? `${Math.round(ageMin / 60)} h ago` : `${Math.round(ageMin / 1440)} days ago`}`;
+  const { tone, label } = liveStatus(updatedAt, materials, now);
 
   return (
     <div className="flex items-center gap-2 text-xs text-ink-dim whitespace-nowrap">
       <span
-        className={`w-2 h-2 rounded-full ${fresh ? "bg-verdigris" : "bg-muted"}`}
+        className={`w-2 h-2 rounded-full ${tone === "fresh" ? "bg-verdigris" : tone === "failed" ? "bg-garnet" : "bg-muted"}`}
         aria-hidden
       />
-      <span title={updatedAt ? new Date(updatedAt).toLocaleString() : undefined}>{label}</span>
+      <span title={updatedAt ? `Last checked ${new Date(updatedAt).toLocaleString()}` : undefined}>{label}</span>
       {isTauri && (
         <button
           onClick={triggerRefresh}

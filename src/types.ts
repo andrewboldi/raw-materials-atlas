@@ -209,8 +209,7 @@ export function formatPrice(price: number | null, unit: string): string {
   return `$${price.toFixed(4)}/${unit}`;
 }
 
-export function formatChangePct(pct: number | null): string {
-  if (pct === null) return "";
-  const sign = pct >= 0 ? "+" : "";
-  return `${sign}${pct.toFixed(1)}%`;
+/** Market-traded (priced by a feed) rather than a reference price from the catalog. */
+export function isMarketPriced(view: MaterialView): boolean {
+  return view.material.source_type !== "static" && view.material.source_type !== "manual";
 }

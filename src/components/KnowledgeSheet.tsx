@@ -49,7 +49,7 @@ export function KnowledgeSheet({ knowledgePath }: Props) {
             a: ({ href, children }: ComponentProps<"a">) => (
               <button
                 onClick={() => { if (href) openExternal(href); }}
-                className="text-link hover:text-ink hover:underline cursor-pointer"
+                className="text-link hover:text-ink hover:underline cursor-pointer text-left break-all"
               >
                 {children}
               </button>

@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useAppStore } from "../store";
-import type { Category, MaterialView } from "../types";
+import { isMarketPriced, type Category, type MaterialView } from "../types";
 import { TagFilter } from "../components/TagFilter";
-import { HEAT, MaterialTile, isMarketPriced } from "../components/MaterialTile";
+import { HEAT, MaterialTile } from "../components/MaterialTile";
 
 const BLOCKS: { category: Category; title: string }[] = [
   { category: "metals", title: "Metals" },

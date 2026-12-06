@@ -139,6 +139,15 @@ describe("runRefresh", () => {
     expect(tables.runs.size).toBe(2);
   });
 
+  it("stays under the free plan's 50 requests per run when Yahoo keeps failing with 5xx", async () => {
+    const { db } = fakeD1();
+    const { deps, calls } = net(503);
+    const file = await runRefresh(env(db), deps, NOW);
+    expect(calls.length).toBeLessThanOrEqual(40);
+    expect(file.summary!.ok).toBe(0);
+    expect(file.summary!.outcomes.at(-1)!.error).toMatch(/request budget/);
+  });
+
   it("drops run-log rows older than 30 days", async () => {
     const { db, tables } = fakeD1();
     tables.runs.set("2026-10-01T00:00:00.000Z", { ok: 1, failed: 0, errors: "[]" });
