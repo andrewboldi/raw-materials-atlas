@@ -9,32 +9,30 @@ export function TagFilter() {
   if (tags.length === 0) return null;
 
   return (
-    <div className="flex items-center gap-1 flex-wrap">
-      {activeFilters.size > 0 && (
-        <button
-          onClick={clear}
-          className="px-2 py-0.5 text-xxs rounded bg-surface-2 text-muted hover:text-ink transition-colors border border-border"
-        >
-          Clear
-        </button>
-      )}
+    <div className="flex items-center gap-1 flex-wrap text-xs">
+      <span className="mr-1 text-muted">Show only</span>
       {tags.map((tag) => {
         const active = activeFilters.has(tag.id);
         return (
           <button
             key={tag.id}
             onClick={() => toggle(tag.id)}
-            className={`px-2 py-0.5 text-xxs rounded transition-colors border ${
+            aria-pressed={active}
+            className={`px-2 py-0.5 rounded-[3px] border transition-colors ${
               active
-                ? "border-current font-semibold"
-                : "border-transparent text-muted hover:text-ink"
+                ? "bg-ink border-ink text-surface"
+                : "bg-surface border-border text-ink-dim hover:border-ink hover:text-ink"
             }`}
-            style={active ? { color: tag.color } : undefined}
           >
             {tag.label}
           </button>
         );
       })}
+      {activeFilters.size > 0 && (
+        <button onClick={clear} className="ml-1 px-1 text-ink-dim underline underline-offset-2 hover:text-ink">
+          Show all
+        </button>
+      )}
     </div>
   );
 }

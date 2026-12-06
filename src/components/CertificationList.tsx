@@ -10,7 +10,7 @@ export function CertificationList({ certifications }: Props) {
     <ul className="space-y-1.5 text-sm">
       {certifications.map((c) => (
         <li key={c.id} className="flex items-center gap-2">
-          <span className="px-1.5 py-0.5 text-xxs rounded bg-blue-900/30 text-blue-300 font-mono shrink-0">
+          <span className="px-1.5 py-0.5 text-xxs rounded bg-surface-2 text-ink-dim font-mono shrink-0">
             {c.standard ?? "CERT"}
           </span>
           <span className="font-medium">{c.name}</span>

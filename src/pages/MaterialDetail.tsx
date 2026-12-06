@@ -2,13 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { openExternal } from "../platform";
 import { getMaterialDetail } from "../api";
-import {
-  classifyZ,
-  formatChangePct,
-  formatPrice,
-  type MaterialDetailResponse,
-} from "../types";
-import { getMaterialIcon } from "../assets/materialIcons";
+import { classifyZ, formatPrice, type MaterialDetailResponse } from "../types";
+import { useAppStore } from "../store";
+import { ChangeFigure, ElementSymbol, HEAT } from "../components/MaterialTile";
 import { Breadcrumb } from "../components/Breadcrumb";
 import { SpecsTable } from "../components/SpecsTable";
 import { PriceChart } from "../components/PriceChart";
@@ -54,7 +50,7 @@ export function MaterialDetail() {
   if (error) {
     return (
       <div className="p-6">
-        <div className="text-red-400 text-sm">Error loading material: {error}</div>
+        <div className="text-garnet text-sm">Couldn't load this material: {error}</div>
       </div>
     );
   }
@@ -79,12 +75,21 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
   const navigate = useNavigate();
   const { material, history, suppliers, industry_uses, related, tags, variants } = detail;
   const z = classifyZ(detail.z_score_1y);
-  const zLabel = z.replace("_", " ");
+  const market = material.source_type !== "static" && material.source_type !== "manual";
+  const zTone = z.includes("cheap") ? "text-verdigris" : z.includes("expensive") ? "text-garnet" : "text-ink-dim";
+  const zSentence =
+    detail.z_score_1y === null
+      ? "Not enough price history yet to compare with its past year."
+      : `${z.includes("cheap") ? "Cheaper than usual" : z.includes("expensive") ? "Pricier than usual" : "About its usual price"}: ${Math.abs(
+          detail.z_score_1y,
+        ).toFixed(1)} standard deviations ${detail.z_score_1y < 0 ? "below" : "above"} its 1-year average.`;
+  const allMaterials = useAppStore((s) => s.materials);
+  const nameOf = (id: string) => allMaterials.find((m) => m.material.id === id)?.material.name ?? id;
   const lastPrice = history.length > 0 ? history[history.length - 1] : null;
   const subcategoryLabel = material.subcategory?.replace(/-/g, " ") ?? "";
 
   const crumbs = [
-    { label: "Catalog", to: "/" },
+    { label: "Prices", to: "/" },
     { label: material.category.charAt(0).toUpperCase() + material.category.slice(1), to: `/category/${material.category}` },
     ...(subcategoryLabel ? [{ label: subcategoryLabel.charAt(0).toUpperCase() + subcategoryLabel.slice(1) }] : []),
     { label: material.name },
@@ -99,51 +104,45 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
         </div>
 
         {/* Hero */}
-        <div className="px-6 py-6 border-b border-border">
-          <div className="flex items-start gap-6">
-            <img
-              src={getMaterialIcon(material.id)}
-              alt={material.name}
-              className="w-20 h-20 opacity-80 shrink-0"
-            />
-            <div className="flex-1">
-              <h1 className="text-2xl font-bold">{material.name}</h1>
-              <div className="flex items-center gap-3 mt-1 text-sm text-muted">
-                <span className="capitalize">{material.category}</span>
-                {lastPrice && (
-                  <span className="font-mono text-ink text-lg">
-                    {formatPrice(lastPrice.price_usd, material.unit)}
-                  </span>
-                )}
-                {detail.change_pct_1d !== null && (
-                  <span className={detail.change_pct_1d >= 0 ? "text-green-400" : "text-red-400"}>
-                    {formatChangePct(detail.change_pct_1d)}
-                  </span>
-                )}
-                <span
-                  className={`px-2 py-0.5 text-xxs rounded capitalize ${
-                    z === "strong_cheap" || z === "cheap"
-                      ? "bg-green-900/40 text-green-300"
-                      : z === "strong_expensive" || z === "expensive"
-                        ? "bg-red-900/40 text-red-300"
-                        : "bg-surface-2 text-muted"
-                  }`}
-                >
-                  {zLabel}
-                  {detail.z_score_1y !== null && ` (${detail.z_score_1y.toFixed(2)}σ)`}
+        <div className="px-6 py-8 border-b border-border">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-6">
+            <div
+              className={`w-28 h-28 shrink-0 rounded-[3px] border p-3 flex flex-col justify-between ${
+                market ? HEAT[z] : "border-dashed border-border"
+              }`}
+            >
+              <ElementSymbol id={material.id} name={material.name} size={2.6} />
+              <span className="text-xxs text-ink-dim">per {material.unit}</span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <h1 className="font-expanded text-3xl sm:text-[2.5rem] font-bold leading-[1.1] tracking-tight">
+                {material.name}
+              </h1>
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <span className="figures text-2xl font-semibold">
+                  {lastPrice ? formatPrice(lastPrice.price_usd, material.unit) : "No price yet"}
                 </span>
+                <ChangeFigure pct={detail.change_pct_1d} className="text-sm text-ink-dim" />
+                {lastPrice && (
+                  <span className="text-sm text-muted">
+                    {market ? `Close of ${formatDay(lastPrice.observed_at)}` : "Reference price, not market-traded"}
+                  </span>
+                )}
               </div>
+              {market && lastPrice && <p className={`mt-1.5 text-sm ${zTone}`}>{zSentence}</p>}
               {tags.length > 0 && (
-                <div className="flex gap-1 mt-2">
+                <div className="flex flex-wrap gap-1 mt-3">
                   {tags.map((t) => (
-                    <span key={t} className="px-1.5 py-0.5 text-xxs rounded bg-surface-2 text-muted">
+                    <span key={t} className="px-1.5 py-0.5 text-xxs rounded-[3px] border border-border text-ink-dim">
                       {t}
                     </span>
                   ))}
                 </div>
               )}
               {material.description && (
-                <p className="mt-3 text-sm text-ink-dim">{material.description}</p>
+                <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-dim max-w-[65ch]">
+                  {material.description}
+                </p>
               )}
             </div>
           </div>
@@ -158,24 +157,24 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
 
         {/* Price chart */}
         {history.length > 0 && (
-          <Section title="Price History">
+          <Section title="Price history">
             <PriceChart history={history} unit={material.unit} />
           </Section>
         )}
 
         {/* Price tiers */}
         {detail.price_tiers.length > 0 && (
-          <Section title="Volume Pricing">
+          <Section title="Volume pricing">
             <PriceTierTable tiers={detail.price_tiers} unit={material.unit} />
           </Section>
         )}
 
         {/* Form variants */}
         {variants.length > 0 && (
-          <Section title="Form Variants">
+          <Section title="Form variants">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xxs text-muted uppercase">
+                <tr className="text-left text-xxs text-muted">
                   <th className="py-1 font-medium">Form</th>
                   <th className="py-1 font-medium">Unit</th>
                   <th className="py-1 font-medium">Source</th>
@@ -203,7 +202,7 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
 
         {/* Industry uses */}
         {industry_uses.length > 0 && (
-          <Section title="Industry Applications">
+          <Section title="Industry applications">
             <ul className="space-y-1 text-sm">
               {industry_uses.map((u) => (
                 <li key={u.id} className="flex items-center gap-2">
@@ -217,7 +216,7 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
                   {u.reference_url && (
                     <button
                       onClick={() => openExternal(u.reference_url!)}
-                      className="text-blue-400 hover:text-blue-300 text-xxs cursor-pointer"
+                      className="text-link hover:text-ink text-xxs cursor-pointer"
                     >
                       ref
                     </button>
@@ -230,7 +229,7 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
 
         {/* Cost calculator */}
         {lastPrice && (
-          <Section title="Cost Calculator">
+          <Section title="Cost calculator">
             <CostCalculator pricePerUnit={lastPrice.price_usd} unit={material.unit} />
           </Section>
         )}
@@ -242,28 +241,28 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
 
         {/* Certifications */}
         {detail.certifications.length > 0 && (
-          <Section title="Certifications & Standards">
+          <Section title="Certifications and standards">
             <CertificationList certifications={detail.certifications} />
           </Section>
         )}
 
         {/* Related materials */}
         {related.length > 0 && (
-          <Section title="Related Materials">
+          <Section title="Related materials">
             <div className="flex gap-2 flex-wrap">
               {related.map((r) => (
                 <button
                   key={`${r.material_id}-${r.related_id}`}
                   onClick={() => navigate(`/material/${r.related_id}`)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-2 border border-border hover:bg-surface-3 cursor-pointer transition-colors"
+                  className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-[3px] border border-border bg-surface hover:border-ink transition-colors"
                 >
-                  <img
-                    src={getMaterialIcon(r.related_id)}
-                    alt=""
-                    className="w-5 h-5 opacity-70"
-                  />
-                  <span className="text-xs text-ink-dim">{r.related_id}</span>
-                  <span className="text-xxs text-muted">({r.relation})</span>
+                  <span className="w-11 h-11 shrink-0 flex items-center justify-center rounded-[2px] bg-surface-2">
+                    <ElementSymbol id={r.related_id} name={nameOf(r.related_id)} size={1} />
+                  </span>
+                  <span className="text-left">
+                    <span className="block text-sm text-ink">{nameOf(r.related_id)}</span>
+                    <span className="block text-xxs text-muted">{r.relation}</span>
+                  </span>
                 </button>
               ))}
             </div>
@@ -271,15 +270,16 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
         )}
 
         {/* Footer metadata */}
-        <div className="px-6 py-3 border-t border-border text-xxs text-muted flex justify-between">
+        <div className="px-6 py-4 text-xxs text-muted flex flex-wrap gap-x-6 gap-y-1 justify-between">
           <span>
-            Source: {material.source_type} | {detail.history.length} price points
+            Price source: {sourceLabel(material.source_type, material.source_config)}, {detail.history.length}{" "}
+            price points
           </span>
           {detail.last_refresh_at && (
             <span>
-              Last refresh: {new Date(detail.last_refresh_at).toLocaleString()}
+              Last checked {new Date(detail.last_refresh_at).toLocaleString()}
               {!detail.last_refresh_ok && detail.last_refresh_error && (
-                <span className="text-red-400 ml-2">{detail.last_refresh_error}</span>
+                <span className="text-garnet ml-2">{detail.last_refresh_error}</span>
               )}
             </span>
           )}
@@ -291,11 +291,23 @@ function DetailContent({ detail }: { detail: MaterialDetailResponse }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="px-6 py-4 border-b border-border">
-      <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">
-        {title}
-      </h3>
+    <section className="px-6 py-6 border-b border-border">
+      <h2 className="font-expanded text-[0.9375rem] font-semibold text-ink mb-3">{title}</h2>
       {children}
-    </div>
+    </section>
   );
+}
+
+function sourceLabel(type: string, config: Record<string, unknown>): string {
+  if (type === "yahoo") return `Yahoo Finance futures (${String(config.ticker ?? "")})`;
+  if (type === "static") return "reference price from the catalog";
+  return type;
+}
+
+function formatDay(isoDate: string): string {
+  return new Date(`${isoDate}T12:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
 }

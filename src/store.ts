@@ -1,14 +1,17 @@
 import { create } from "zustand";
+import { isTauri } from "./platform";
 import type { BomDetailResponse, BomTemplate, Material, MaterialView, RefreshSummary, Tag } from "./types";
 import {
   deleteBomTemplate,
   deleteMaterial,
   getBomDetail,
+  getLastRefreshTime,
   listAllMaterials,
   listBomTemplates,
   listMaterials,
   listTags,
   refreshAll,
+  reloadPrices,
   searchMaterials as searchMaterialsApi,
   upsertMaterial,
 } from "./api";
@@ -20,6 +23,8 @@ interface AppStore {
   selectedMaterialId: string | null;
   isRefreshing: boolean;
   lastRefreshSummary: RefreshSummary | null;
+  /** When the prices on screen were last updated at their source. */
+  pricesUpdatedAt: string | null;
   error: string | null;
 
   // Search
@@ -49,6 +54,8 @@ interface AppStore {
   clearTagFilters: () => void;
   selectMaterial: (id: string | null) => void;
   triggerRefresh: () => Promise<void>;
+  /** Picks up new prices without a page reload (called on a timer). */
+  pollPrices: () => Promise<void>;
 }
 
 export const useAppStore = create<AppStore>((set, get) => ({
@@ -58,6 +65,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   selectedMaterialId: null,
   isRefreshing: false,
   lastRefreshSummary: null,
+  pricesUpdatedAt: null,
   error: null,
   searchQuery: "",
   searchResults: [],
@@ -126,12 +134,27 @@ export const useAppStore = create<AppStore>((set, get) => ({
     set({ isRefreshing: true, error: null });
     try {
       const summary = await refreshAll();
-      set({ lastRefreshSummary: summary });
+      set({ lastRefreshSummary: summary, pricesUpdatedAt: summary.finished_at });
       await get().loadMaterials();
     } catch (e) {
       set({ error: String(e) });
     } finally {
       set({ isRefreshing: false });
+    }
+  },
+
+  pollPrices: async () => {
+    try {
+      const publishedAt = isTauri ? await getLastRefreshTime() : await reloadPrices();
+      await get().loadMaterials();
+      const latestRefresh = get()
+        .materials.map((m) => m.last_refresh_at)
+        .filter((t): t is string => t !== null)
+        .sort()
+        .at(-1);
+      set({ pricesUpdatedAt: publishedAt ?? latestRefresh ?? null });
+    } catch {
+      // Keep showing the last prices; the next poll tries again.
     }
   },
 

@@ -130,6 +130,30 @@ describe("web backend: reads", () => {
   });
 });
 
+describe("web backend: live polling", () => {
+  it("reload_prices picks up new prices and returns when they were published", async () => {
+    const { call, loadPrices } = make();
+    await call("list_materials");
+    const newer = structuredClone(prices);
+    newer.generated_at = "2026-03-02T12:15:00.000Z";
+    newer.series.copper.push(["2026-03-03", 6, "yahoo:HG=F"]);
+    loadPrices.mockResolvedValueOnce(newer);
+    expect(await call("reload_prices")).toBe("2026-03-02T12:15:00.000Z");
+    const copper = (await call<MaterialView[]>("list_materials")).find((v) => v.material.id === "copper")!;
+    expect(copper.current_price).toBe(6);
+  });
+
+  it("keeps showing the last prices when a poll fails", async () => {
+    const { call, loadPrices } = make();
+    await call("list_materials");
+    loadPrices.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    expect(await call("reload_prices")).toBe(prices.generated_at);
+    const copper = (await call<MaterialView[]>("list_materials")).find((v) => v.material.id === "copper")!;
+    expect(copper.current_price).toBe(5);
+    expect(copper.history_points).toBe(2);
+  });
+});
+
 describe("web backend: edits", () => {
   it("persists BOM edits across reloads", async () => {
     const storage = memoryStorage();

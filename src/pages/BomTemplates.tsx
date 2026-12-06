@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppStore } from "../store";
+import { LocalEditsNote } from "../components/LocalEditsNote";
 import {
   cloneBomTemplate,
   createBomTemplate,
@@ -169,11 +170,13 @@ export function BomTemplates() {
   const availableMaterials = allMaterials.filter((m) => !usedMaterialIds.has(m.id));
 
   return (
-    <div className="flex flex-1 min-h-0">
+    <div className="flex flex-col h-full">
+      <LocalEditsNote />
+      <div className="flex flex-1 min-h-0">
       {/* Left sidebar */}
       <div className="w-[250px] shrink-0 border-r border-border flex flex-col bg-surface">
-        <div className="px-3 py-1.5 text-xxs font-semibold uppercase tracking-widest text-muted border-b border-border">
-          BOM Templates
+        <div className="px-3 py-1.5 text-xxs font-semibold text-muted border-b border-border">
+          BOM templates
         </div>
         <div className="flex-1 overflow-y-auto">
           {bomTemplates.map((t) => (
@@ -208,7 +211,7 @@ export function BomTemplates() {
             onClick={handleNewBom}
             className="w-full px-3 py-1.5 text-xs bg-surface-2 hover:bg-border text-ink rounded transition-colors"
           >
-            + New BOM
+            New BOM
           </button>
         </div>
       </div>
@@ -222,9 +225,9 @@ export function BomTemplates() {
         )}
 
         {opError && (
-          <div className="px-4 py-2 bg-red-900/30 border-b border-red-800 text-red-300 text-xs">
+          <div className="px-4 py-2 bg-garnet/10 border-b border-garnet/30 text-garnet text-xs">
             {opError}
-            <button onClick={() => setOpError(null)} className="ml-2 text-red-400 hover:text-red-200">dismiss</button>
+            <button onClick={() => setOpError(null)} className="ml-2 text-garnet hover:text-ink">dismiss</button>
           </div>
         )}
 
@@ -255,7 +258,7 @@ export function BomTemplates() {
                   <>
                     <button
                       onClick={saveEdits}
-                      className="px-2.5 py-1 text-xs bg-green-700 hover:bg-green-600 text-white rounded transition-colors"
+                      className="px-2.5 py-1 text-xs bg-ink hover:bg-ink-dim text-surface rounded transition-colors"
                     >
                       Save
                     </button>
@@ -275,7 +278,7 @@ export function BomTemplates() {
                 </button>
                 <button
                   onClick={handleDelete}
-                  className="px-2.5 py-1 text-xs bg-red-900/50 hover:bg-red-800/60 text-red-300 rounded transition-colors"
+                  className="px-2.5 py-1 text-xs bg-garnet/10 hover:bg-garnet/20 text-garnet rounded transition-colors"
                 >
                   Delete
                 </button>
@@ -286,12 +289,12 @@ export function BomTemplates() {
             <div className="flex-1 overflow-y-auto px-4 py-2">
               <table className="w-full text-xs">
                 <thead className="sticky top-0 bg-background z-10">
-                  <tr className="text-left text-xxs text-muted uppercase tracking-wider border-b border-border">
+                  <tr className="text-left text-xxs text-muted border-b border-border">
                     <th className="py-1.5 pr-2 font-medium">Material</th>
                     <th className="py-1.5 px-2 font-medium text-right w-20">Qty</th>
                     <th className="py-1.5 px-2 font-medium text-right w-16">Unit</th>
-                    <th className="py-1.5 px-2 font-medium text-right w-24 font-mono">$/Unit</th>
-                    <th className="py-1.5 px-2 font-medium text-right w-28 font-mono">Line Total</th>
+                    <th className="py-1.5 px-2 font-medium text-right w-24 font-mono">Price per unit</th>
+                    <th className="py-1.5 px-2 font-medium text-right w-28 font-mono">Line total</th>
                     {editing && <th className="py-1.5 pl-2 font-medium w-16"></th>}
                   </tr>
                 </thead>
@@ -304,7 +307,7 @@ export function BomTemplates() {
                       <td className="py-1.5 pr-2">
                         <button
                           onClick={() => navigate(`/material/${item.material_id}`)}
-                          className="text-blue-400 hover:text-blue-300 hover:underline text-left"
+                          className="text-link hover:text-ink hover:underline text-left"
                         >
                           {item.material_name}
                         </button>
@@ -339,7 +342,7 @@ export function BomTemplates() {
                         <td className="py-1.5 pl-2">
                           <button
                             onClick={() => handleRemoveItem(item)}
-                            className="text-red-400 hover:text-red-300 text-xxs"
+                            className="text-garnet hover:text-ink text-xxs"
                           >
                             Remove
                           </button>
@@ -391,7 +394,7 @@ export function BomTemplates() {
                         <button
                           onClick={handleAddItem}
                           disabled={!newItemMaterialId}
-                          className="text-green-400 hover:text-green-300 text-xxs disabled:text-muted disabled:cursor-not-allowed"
+                          className="text-verdigris hover:text-ink text-xxs disabled:text-muted disabled:cursor-not-allowed"
                         >
                           Add
                         </button>
@@ -411,7 +414,7 @@ export function BomTemplates() {
                   <tr className="border-t border-border">
                     <td
                       colSpan={editing ? 4 : 3}
-                      className="py-2 pr-2 text-right text-xs font-semibold text-muted uppercase tracking-wider"
+                      className="py-2 pr-2 text-right text-xs font-semibold text-muted"
                     >
                       Grand Total
                     </td>
@@ -435,6 +438,7 @@ export function BomTemplates() {
             Loading...
           </div>
         )}
+      </div>
       </div>
     </div>
   );

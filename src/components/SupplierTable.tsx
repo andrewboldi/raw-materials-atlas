@@ -10,11 +10,11 @@ export function SupplierTable({ suppliers }: Props) {
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-left text-xxs text-muted uppercase tracking-wider">
+        <tr className="text-left text-xxs text-muted">
           <th className="py-1.5 font-medium">Supplier</th>
-          <th className="py-1.5 font-medium text-right">Min Order</th>
-          <th className="py-1.5 font-medium text-right">Min $</th>
-          <th className="py-1.5 font-medium text-right">Lead Time</th>
+          <th className="py-1.5 font-medium text-right">Min. order</th>
+          <th className="py-1.5 font-medium text-right">Min. spend</th>
+          <th className="py-1.5 font-medium text-right">Lead time</th>
           <th className="py-1.5 font-medium"></th>
         </tr>
       </thead>
@@ -38,9 +38,9 @@ export function SupplierTable({ suppliers }: Props) {
             <td className="py-1.5 text-right">
               <button
                 onClick={() => openExternal(s.url)}
-                className="text-blue-400 hover:text-blue-300 text-xxs cursor-pointer"
+                className="text-link hover:text-ink text-xxs cursor-pointer"
               >
-                Visit →
+                Visit site
               </button>
             </td>
           </tr>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAppStore } from "../store";
+import { LocalEditsNote } from "../components/LocalEditsNote";
 import { setMaterialTags } from "../api";
 import type { Material, Category, SourceType } from "../types";
 
@@ -193,20 +194,21 @@ export function Catalog() {
 
   return (
     <div className="flex flex-col h-full">
-      <header className="flex items-center justify-between px-4 py-2 border-b border-border shrink-0">
-        <h1 className="text-lg font-semibold tracking-tight">Catalog</h1>
+      <LocalEditsNote />
+      <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-border shrink-0">
+        <h1 className="font-expanded text-xl font-bold tracking-tight">Edit catalog</h1>
         <button
           onClick={openCreate}
-          className="px-3 py-1 text-xs font-medium bg-accent text-white rounded hover:bg-accent/80 transition-colors"
+          className="px-3 py-1 text-xs font-medium bg-accent text-surface rounded-[3px] hover:bg-ink-dim transition-colors"
         >
-          + Add Material
+          Add material
         </button>
       </header>
 
       {opError && (
-        <div className="px-4 py-2 bg-red-900/30 border-b border-red-800 text-red-300 text-xs">
+        <div className="px-4 py-2 bg-garnet/10 border-b border-garnet/30 text-garnet text-xs">
           {opError}
-          <button onClick={() => setOpError(null)} className="ml-2 text-red-400 hover:text-red-200">dismiss</button>
+          <button onClick={() => setOpError(null)} className="ml-2 text-garnet hover:text-ink">dismiss</button>
         </div>
       )}
 
@@ -411,14 +413,14 @@ export function Catalog() {
           )}
 
           {formError && (
-            <p className="mt-2 text-xs text-red-400">{formError}</p>
+            <p className="mt-2 text-xs text-garnet">{formError}</p>
           )}
 
           <div className="flex gap-2 mt-3">
             <button
               onClick={handleSave}
               disabled={saving}
-              className="px-3 py-1 text-xs font-medium bg-accent text-white rounded hover:bg-accent/80 transition-colors disabled:opacity-50"
+              className="px-3 py-1 text-xs font-medium bg-accent text-surface rounded-[3px] hover:bg-ink-dim transition-colors disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save"}
             </button>
@@ -436,7 +438,7 @@ export function Catalog() {
       <div className="flex-1 overflow-y-auto min-h-0">
         <table className="w-full text-sm">
           <thead className="sticky top-0 bg-surface-2 z-10">
-            <tr className="text-left text-xs text-muted uppercase tracking-wider">
+            <tr className="text-left text-xs text-muted">
               <th
                 className="pl-4 pr-2 py-1.5 font-medium cursor-pointer select-none hover:text-ink transition-colors"
                 onClick={() => setSortAsc((v) => !v)}
@@ -471,7 +473,7 @@ export function Catalog() {
                   <button
                     onClick={() => handleToggleActive(m)}
                     className={`w-8 h-4 rounded-full relative transition-colors ${
-                      m.is_active ? "bg-green-600" : "bg-surface-2 border border-border"
+                      m.is_active ? "bg-verdigris" : "bg-surface-2 border border-border"
                     }`}
                     title={m.is_active ? "Active — click to deactivate" : "Inactive — click to activate"}
                   >
@@ -485,10 +487,10 @@ export function Catalog() {
                 <td className="px-2 py-1.5 text-right pr-4">
                   {deletingId === m.id ? (
                     <span className="inline-flex items-center gap-1">
-                      <span className="text-xs text-red-400">Delete?</span>
+                      <span className="text-xs text-garnet">Delete?</span>
                       <button
                         onClick={() => handleDelete(m.id)}
-                        className="text-xs text-red-400 hover:text-red-300 font-medium"
+                        className="text-xs text-garnet hover:text-ink font-medium"
                       >
                         Yes
                       </button>
@@ -509,7 +511,7 @@ export function Catalog() {
                       </button>
                       <button
                         onClick={() => setDeletingId(m.id)}
-                        className="text-xs text-red-400 hover:text-red-300 font-medium"
+                        className="text-xs text-garnet hover:text-ink font-medium"
                       >
                         Delete
                       </button>
@@ -521,7 +523,7 @@ export function Catalog() {
             {sorted.length === 0 && (
               <tr>
                 <td colSpan={6} className="text-center py-8 text-muted text-xs">
-                  No materials found. Click "+ Add Material" to create one.
+                  No materials yet. Use "Add material" to create one.
                 </td>
               </tr>
             )}

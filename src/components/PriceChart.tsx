@@ -61,7 +61,7 @@ export function PriceChart({ history, unit }: Props) {
             onClick={() => setRange(r)}
             className={`px-2 py-0.5 text-xxs rounded transition-colors ${
               r === range
-                ? "bg-surface-2 text-ink font-semibold"
+                ? "bg-ink text-surface font-semibold"
                 : "text-muted hover:text-ink"
             }`}
           >
@@ -69,26 +69,26 @@ export function PriceChart({ history, unit }: Props) {
           </button>
         ))}
       </div>
-      <ResponsiveContainer width="100%" height={200}>
+      <ResponsiveContainer width="100%" height={240}>
         <AreaChart data={data}>
           <defs>
             <linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} />
-              <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+              <stop offset="0%" stopColor="#2B7A67" stopOpacity={0.18} />
+              <stop offset="100%" stopColor="#2B7A67" stopOpacity={0} />
             </linearGradient>
           </defs>
           <XAxis
             dataKey="date"
-            tick={{ fill: "#6b7280", fontSize: 10 }}
-            axisLine={{ stroke: "#2a2a2a" }}
+            tick={{ fill: "#5C6864", fontSize: 11 }}
+            axisLine={{ stroke: "#CBD2CE" }}
             tickLine={false}
             interval="preserveStartEnd"
             minTickGap={60}
           />
           <YAxis
             domain={[minP - pad, maxP + pad]}
-            tick={{ fill: "#6b7280", fontSize: 10 }}
-            axisLine={{ stroke: "#2a2a2a" }}
+            tick={{ fill: "#5C6864", fontSize: 11 }}
+            axisLine={{ stroke: "#CBD2CE" }}
             tickLine={false}
             tickFormatter={(v: number) =>
               v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${v.toFixed(2)}`
@@ -97,25 +97,26 @@ export function PriceChart({ history, unit }: Props) {
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#1c1c1c",
-              border: "1px solid #2a2a2a",
-              borderRadius: 6,
+              backgroundColor: "#F8FAF8",
+              border: "1px solid #CBD2CE",
+              borderRadius: 3,
+              color: "#1B2321",
               fontSize: 12,
             }}
             formatter={(value: number) => [
               `$${value.toFixed(2)}/${unit}`,
               "Price",
             ]}
-            labelStyle={{ color: "#6b7280" }}
+            labelStyle={{ color: "#5C6864" }}
           />
           <Area
             type="monotone"
             dataKey="price"
-            stroke="#3b82f6"
+            stroke="#1B2321"
             strokeWidth={1.5}
             fill="url(#priceFill)"
             dot={false}
-            activeDot={{ r: 3, fill: "#3b82f6" }}
+            activeDot={{ r: 3.5, fill: "#1B2321", stroke: "#F8FAF8", strokeWidth: 2 }}
           />
         </AreaChart>
       </ResponsiveContainer>

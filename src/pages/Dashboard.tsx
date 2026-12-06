@@ -1,139 +1,130 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useAppStore } from "../store";
-import {
-  categoryColumn,
-  COLUMN_HEADERS,
-  type ColumnGroup,
-  type MaterialView,
-} from "../types";
-import { MaterialRow } from "../components/MaterialRow";
+import type { Category, MaterialView } from "../types";
 import { TagFilter } from "../components/TagFilter";
-import { RefreshButton } from "../components/RefreshButton";
-import { getLastRefreshTime } from "../api";
+import { HEAT, MaterialTile, isMarketPriced } from "../components/MaterialTile";
+
+const BLOCKS: { category: Category; title: string }[] = [
+  { category: "metals", title: "Metals" },
+  { category: "electronics", title: "Electronics" },
+  { category: "polymers", title: "Polymers" },
+  { category: "construction", title: "Construction" },
+  { category: "chemicals", title: "Chemicals, energy and crops" },
+];
 
 export function Dashboard() {
   const materials = useAppStore((s) => s.materials);
   const activeTagFilters = useAppStore((s) => s.activeTagFilters);
-  const isRefreshing = useAppStore((s) => s.isRefreshing);
-
-  const pricedCount = useMemo(
-    () => materials.filter((m) => m.current_price !== null).length,
-    [materials],
-  );
 
   const filtered = useMemo(() => {
     if (activeTagFilters.size === 0) return materials;
-    return materials.filter((mv) =>
-      mv.tags.some((t) => activeTagFilters.has(t)),
-    );
+    return materials.filter((mv) => mv.tags.some((t) => activeTagFilters.has(t)));
   }, [materials, activeTagFilters]);
 
-  const columns = useMemo(() => {
-    const cols: Record<ColumnGroup, MaterialView[]> = { 0: [], 1: [], 2: [] };
+  const byCategory = useMemo(() => {
+    const groups = new Map<Category, MaterialView[]>();
     for (const mv of filtered) {
-      const col = categoryColumn(mv.material.category);
-      cols[col].push(mv);
+      const list = groups.get(mv.material.category) ?? [];
+      list.push(mv);
+      groups.set(mv.material.category, list);
     }
-    return cols;
+    return groups;
   }, [filtered]);
 
   return (
-    <>
-      <header className="flex items-center justify-between px-4 py-2 border-b border-border shrink-0">
-        <h1 className="text-lg font-semibold tracking-tight">
-          Raw Materials Atlas
-        </h1>
-        <div className="flex items-center gap-3">
+    <div className="h-full overflow-y-auto">
+      <div className="max-w-[118rem] mx-auto px-4 sm:px-6 pt-5 pb-8">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <p className="text-sm text-ink-dim max-w-xl">
+            {materials.length} raw materials, priced in US dollars per unit. Color shows where
+            today's market price sits against its past year.
+          </p>
+          <Legend />
+        </div>
+
+        <div className="mt-4">
           <TagFilter />
-          <RefreshButton />
         </div>
-      </header>
 
-      {isRefreshing && pricedCount < materials.length && (
-        <div className="px-4 py-1.5 bg-surface-2 border-b border-border text-xs text-muted shrink-0">
-          Loading prices… {pricedCount}/{materials.length} loaded
-        </div>
-      )}
+        {materials.length === 0 && (
+          <p className="mt-16 text-sm text-muted">Loading prices…</p>
+        )}
 
-      <div className="flex-1 grid grid-cols-3 gap-0 min-h-0">
-        {([0, 1, 2] as ColumnGroup[]).map((col) => (
-          <div
-            key={col}
-            className={`flex flex-col min-h-0 ${col < 2 ? "border-r border-border" : ""}`}
-          >
-            <div className="px-3 py-1.5 text-xxs font-semibold uppercase tracking-widest text-muted bg-surface border-b border-border shrink-0">
-              {COLUMN_HEADERS[col]}
-            </div>
+        {BLOCKS.map(({ category, title }) => {
+          const views = byCategory.get(category);
+          if (!views?.length) return null;
+          return (
+            <section key={category} className="mt-6">
+              <h2 className="font-expanded text-[0.9375rem] font-semibold mb-2">
+                {title} <span className="font-sans font-normal text-muted text-sm">{views.length}</span>
+              </h2>
+              <div className="grid gap-1 grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))]">
+                {views.map((mv) => (
+                  <MaterialTile key={mv.material.id} view={mv} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
 
-            <div className="flex-1 overflow-y-auto">
-              <table className="w-full text-xs">
-                <thead className="sticky top-0 bg-surface-2 z-10">
-                  <tr className="text-left text-xxs text-muted uppercase tracking-wider">
-                    <th className="pl-3 pr-1 py-1 font-medium">Material</th>
-                    <th className="px-1 py-1 font-medium text-right">Price</th>
-                    <th className="px-1 py-1 font-medium text-right">Unit</th>
-                    <th className="pr-3 pl-1 py-1 font-medium text-right">Δ</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {columns[col].map((mv) => (
-                    <MaterialRow key={mv.material.id} view={mv} />
-                  ))}
-                  {columns[col].length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={4}
-                        className="py-8 text-center text-muted text-xxs"
-                      >
-                        No materials in this column
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        ))}
+        {filtered.length === 0 && materials.length > 0 && (
+          <p className="mt-10 text-sm text-muted">No materials have the selected tags.</p>
+        )}
+
+        <MarketStatus materials={materials} />
       </div>
-
-      <footer className="flex items-center justify-between px-4 py-1 border-t border-border text-xxs text-muted shrink-0">
-        <span>
-          {filtered.length} material{filtered.length !== 1 ? "s" : ""}
-          {activeTagFilters.size > 0 &&
-            ` (filtered from ${materials.length})`}
-        </span>
-        <LastRefreshLabel />
-      </footer>
-    </>
+    </div>
   );
 }
 
-function LastRefreshLabel() {
-  const summary = useAppStore((s) => s.lastRefreshSummary);
-  const materials = useAppStore((s) => s.materials);
-  const [checkedAt, setCheckedAt] = useState<string | null>(null);
-  useEffect(() => {
-    if (!summary) getLastRefreshTime().then(setCheckedAt).catch(() => {});
-  }, [summary]);
-  if (!summary) {
-    // When prices were last checked can be much later than the newest market
-    // data (e.g. when the source refuses requests), so show both.
-    const marketDates = materials
-      .filter((m) => m.material.source_type !== "static" && m.current_observed_at)
-      .map((m) => m.current_observed_at!)
-      .sort();
-    const failed = materials.filter((m) => !m.last_refresh_ok).length;
-    const parts = [
-      checkedAt && `Prices checked ${new Date(checkedAt).toLocaleString()}`,
-      marketDates.length > 0 && `market data through ${marketDates[marketDates.length - 1]}`,
-      failed > 0 && `${failed} not refreshed`,
-    ].filter(Boolean);
-    return <span>{parts.length > 0 ? parts.join(" · ") : "No refresh yet"}</span>;
-  }
-  const t = new Date(summary.finished_at);
+function Legend() {
+  const steps = ["strong_cheap", "cheap", "neutral", "expensive", "strong_expensive"] as const;
   return (
-    <span>
-      Last refresh: {t.toLocaleTimeString()} — {summary.ok}/{summary.total} ok
-    </span>
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink-dim">
+      <div className="flex items-center gap-2">
+        <span>Cheaper than usual</span>
+        <span className="flex gap-0.5" aria-hidden>
+          {steps.map((s) => (
+            <span key={s} className={`w-6 h-3.5 rounded-[2px] border ${HEAT[s]}`} />
+          ))}
+        </span>
+        <span>Pricier than usual</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="w-6 h-3.5 rounded-[2px] border border-dashed border-border" aria-hidden />
+        <span>Reference price, not market-traded</span>
+      </div>
+    </div>
   );
+}
+
+/** States how old the market data is, and how many materials failed to update. */
+function MarketStatus({ materials }: { materials: MaterialView[] }) {
+  const market = materials.filter(isMarketPriced);
+  if (market.length === 0) return null;
+  const latest = market
+    .map((m) => m.current_observed_at)
+    .filter((d): d is string => d !== null)
+    .sort()
+    .at(-1);
+  const failed = market.filter((m) => !m.last_refresh_ok).length;
+  const unpriced = market.filter((m) => m.current_price === null).length;
+  return (
+    <p className="mt-8 text-xs text-muted max-w-3xl">
+      {latest
+        ? `Market prices are daily closes, the latest from ${formatDay(latest)}.`
+        : "No market prices yet."}{" "}
+      {failed > 0 &&
+        `${failed} of ${market.length} market-traded materials couldn't be updated in the last check and show their last known price, marked with a red dot.`}{" "}
+      {unpriced > 0 && `${unpriced} have no price yet.`}
+    </p>
+  );
+}
+
+function formatDay(isoDate: string): string {
+  return new Date(`${isoDate}T12:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
 }

@@ -21,7 +21,7 @@ export function CostCalculator({ pricePerUnit, unit }: Props) {
         value={qty}
         onChange={(e) => setQty(e.target.value)}
         placeholder="0"
-        className="w-24 px-2 py-1 rounded bg-surface-2 border border-border text-ink font-mono text-right focus:outline-none focus:border-blue-500"
+        className="w-24 px-2 py-1 rounded bg-surface-2 border border-border text-ink font-mono text-right focus:outline-none focus:border-ink"
       />
       <span className="text-muted">× ${pricePerUnit.toFixed(4)}/{unit}</span>
       <span className="text-muted">=</span>

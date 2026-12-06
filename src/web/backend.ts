@@ -70,12 +70,12 @@ export function createBackend(deps: BackendDeps) {
     deps.storage?.setItem(CATALOG_KEY, JSON.stringify(catalog));
   }
 
+  /** Loads published prices; when that fails, keeps the prices already loaded (none on first load). */
   async function loadPublished() {
     try {
       published = await deps.loadPrices();
     } catch (e) {
       console.warn("price data unavailable:", e);
-      published = emptyPriceFile();
     }
     series = new Map(Object.entries(published.series));
     refreshLog = new Map(Object.entries(published.refresh));
@@ -298,6 +298,10 @@ export function createBackend(deps: BackendDeps) {
         return refreshAll();
       case "get_last_refresh_time":
         return lastFullRefresh ?? (published.generated_at || null);
+      case "reload_prices":
+        loading = loadPublished();
+        await loading;
+        return published.generated_at || null;
       case "search_materials": {
         const q = String(args.query).toLowerCase();
         const ids = new Set(

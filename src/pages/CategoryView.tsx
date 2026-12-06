@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { useAppStore } from "../store";
 import { Breadcrumb } from "../components/Breadcrumb";
 import { MaterialCard } from "../components/MaterialCard";
@@ -11,13 +11,14 @@ const CATEGORY_LABELS: Record<string, string> = {
   electronics: "Electronics",
   polymers: "Polymers",
   construction: "Construction",
-  chemicals: "Chemicals",
+  chemicals: "Chemicals, energy and crops",
 };
 
 export function CategoryView() {
   const { cat } = useParams<{ cat: string }>();
   const materials = useAppStore((s) => s.materials);
   const [selectedSub, setSelectedSub] = useState<string | null>(null);
+  useEffect(() => setSelectedSub(null), [cat]);
 
   const categoryMaterials = useMemo(
     () => materials.filter((mv) => mv.material.category === cat),
@@ -41,7 +42,7 @@ export function CategoryView() {
 
   const label = CATEGORY_LABELS[cat] ?? cat;
   const crumbs = [
-    { label: "Catalog", to: "/" },
+    { label: "Prices", to: "/" },
     { label },
   ];
 
@@ -55,9 +56,9 @@ export function CategoryView() {
               <img
                 src={getCategoryIcon(cat as Category)}
                 alt=""
-                className="w-6 h-6 opacity-70"
+                className="w-6 h-6 icon-ink"
               />
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+              <span className="text-xs font-semibold text-muted">
                 {label}
               </span>
             </div>
@@ -97,13 +98,26 @@ export function CategoryView() {
       <div className="flex-1 overflow-y-auto">
         <div className="px-4 py-3 border-b border-border">
           <Breadcrumb crumbs={crumbs} />
-          <h2 className="text-lg font-bold mt-1">{label}</h2>
+          <nav className="flex flex-wrap gap-1 mt-3" aria-label="Categories">
+            {Object.entries(CATEGORY_LABELS).map(([key, name]) => (
+              <Link
+                key={key}
+                to={`/category/${key}`}
+                className={`px-2.5 py-1 text-sm rounded-[3px] border transition-colors ${
+                  key === cat ? "border-ink bg-ink text-surface" : "border-border text-ink-dim hover:border-ink"
+                }`}
+              >
+                {name}
+              </Link>
+            ))}
+          </nav>
+          <h2 className="font-expanded text-2xl font-bold mt-4">{label}</h2>
           <p className="text-xs text-muted mt-0.5">
             {filtered.length} material{filtered.length !== 1 ? "s" : ""}
             {selectedSub && ` in ${selectedSub.replace(/-/g, " ")}`}
           </p>
         </div>
-        <div className="p-4 grid grid-cols-2 gap-3">
+        <div className="p-4 grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-2">
           {filtered.map((mv) => (
             <MaterialCard key={mv.material.id} view={mv} />
           ))}

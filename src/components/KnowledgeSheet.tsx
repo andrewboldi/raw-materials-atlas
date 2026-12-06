@@ -39,8 +39,8 @@ export function KnowledgeSheet({ knowledgePath }: Props) {
 
   return (
     <div className="px-6 py-4 border-b border-border">
-      <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">
-        Knowledge Sheet
+      <h3 className="font-expanded text-[0.9375rem] font-semibold text-ink mb-3">
+        Knowledge sheet
       </h3>
       <div className="prose prose-invert prose-sm max-w-none text-ink-dim">
         <ReactMarkdown
@@ -49,7 +49,7 @@ export function KnowledgeSheet({ knowledgePath }: Props) {
             a: ({ href, children }: ComponentProps<"a">) => (
               <button
                 onClick={() => { if (href) openExternal(href); }}
-                className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
+                className="text-link hover:text-ink hover:underline cursor-pointer"
               >
                 {children}
               </button>
@@ -58,7 +58,7 @@ export function KnowledgeSheet({ knowledgePath }: Props) {
               <table className="w-full text-sm border-collapse">{children}</table>
             ),
             th: ({ children }: ComponentProps<"th">) => (
-              <th className="text-left px-2 py-1.5 text-xxs text-muted uppercase border-b border-border font-medium">
+              <th className="text-left px-2 py-1.5 text-xxs text-muted border-b border-border font-medium">
                 {children}
               </th>
             ),

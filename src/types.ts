@@ -200,36 +200,6 @@ export function classifyZ(z: number | null): ZBucket {
   return "strong_expensive";
 }
 
-export const Z_COLORS: Record<ZBucket, string> = {
-  strong_cheap: "bg-z-strong-cheap",
-  cheap: "bg-z-cheap",
-  neutral: "bg-z-neutral",
-  expensive: "bg-z-expensive",
-  strong_expensive: "bg-z-strong-expensive",
-  insufficient: "bg-surface",
-};
-
-export type ColumnGroup = 0 | 1 | 2;
-
-export function categoryColumn(cat: Category): ColumnGroup {
-  switch (cat) {
-    case "metals":
-      return 0;
-    case "electronics":
-    case "polymers":
-      return 1;
-    case "construction":
-    case "chemicals":
-      return 2;
-  }
-}
-
-export const COLUMN_HEADERS: Record<ColumnGroup, string> = {
-  0: "Metals",
-  1: "Electronics & Polymers",
-  2: "Construction & Chemicals",
-};
-
 export function formatPrice(price: number | null, unit: string): string {
   if (price === null) return "—";
   if (price >= 10000) return `$${(price / 1000).toFixed(1)}k/${unit}`;

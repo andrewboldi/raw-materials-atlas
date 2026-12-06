@@ -31,3 +31,6 @@ atlas.db
 atlas.db-journal
 atlas.db-shm
 atlas.db-wal
+
+# Wrangler local state
+.wrangler/

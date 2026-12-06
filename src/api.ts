@@ -54,6 +54,11 @@ export async function getLastRefreshTime(): Promise<string | null> {
   return invoke<string | null>("get_last_refresh_time");
 }
 
+/** Website only: re-download published prices; returns when they were published. */
+export async function reloadPrices(): Promise<string | null> {
+  return invoke<string | null>("reload_prices");
+}
+
 export async function readKnowledgeSheet(path: string): Promise<string> {
   return invoke<string>("read_knowledge_sheet", { path });
 }

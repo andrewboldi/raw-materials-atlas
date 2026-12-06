@@ -11,7 +11,7 @@ export function PriceTierTable({ tiers, unit }: Props) {
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-left text-xxs text-muted uppercase tracking-wider">
+        <tr className="text-left text-xxs text-muted">
           <th className="py-1.5 font-medium">Quantity</th>
           <th className="py-1.5 font-medium text-right">Price</th>
           <th className="py-1.5 font-medium">Notes</th>
