@@ -188,6 +188,35 @@ describe("refreshPrices", () => {
     expect(file.summary).toMatchObject({ total: 1, ok: 0, failed: 1 });
   });
 
+  it("stops calling Yahoo for the rest of the run once it rate-limits", async () => {
+    const { net, calls } = fakeNet({
+      "HG=F": [{ status: 429 }],
+      "GC=F": [{ status: 200, body: chart([1]) }],
+    });
+    const file = await refreshPrices(
+      [yahooMaterial("copper", "HG=F"), yahooMaterial("gold", "GC=F")],
+      [prior],
+      net,
+      now,
+    );
+    expect(calls).toHaveLength(3);
+    expect(file.refresh.gold).toMatchObject({ ok: false });
+    expect(file.refresh.gold.error).toMatch(/rate-limiting/);
+    expect(file.series.copper).toEqual(prior.series.copper);
+  });
+
+  it("keeps calling Yahoo after a non-429 failure", async () => {
+    const { net, calls } = fakeNet({ "GC=F": [{ status: 200, body: chart([1]) }] });
+    const file = await refreshPrices(
+      [yahooMaterial("copper", "HG=F"), yahooMaterial("gold", "GC=F")],
+      [],
+      net,
+      now,
+    );
+    expect(calls).toHaveLength(2);
+    expect(file.refresh.gold.ok).toBe(true);
+  });
+
   it("merges new history over the previous one", async () => {
     const { net } = fakeNet({ "HG=F": [{ status: 200, body: chart([5, 6], { start: Date.UTC(2026, 1, 27) / 1000 }) }] });
     const file = await refreshPrices([yahooMaterial("copper", "HG=F")], [prior], net, now);

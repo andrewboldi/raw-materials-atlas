@@ -222,7 +222,8 @@ export async function fetchYahoo(material: Material, net: NetDeps): Promise<Fetc
 /**
  * Refresh every active material and merge the results over `priors` (oldest
  * first). A material that fails keeps its previous series and is marked failed,
- * so a bad upstream day never blanks the site.
+ * so a bad upstream day never blanks the site. Once Yahoo rate-limits a ticker
+ * through all its retries, the remaining Yahoo tickers are skipped for this run.
  */
 export async function refreshPrices(
   materials: Material[],
@@ -241,13 +242,21 @@ export async function refreshPrices(
 
   const started = now();
   const outcomes: RefreshOutcome[] = [];
+  let yahooRateLimited = false;
   const active = materials.filter((m) => m.is_active);
   for (const [i, m] of active.entries()) {
     let outcome: RefreshOutcome;
     try {
       let fetched: FetchedSeries;
-      if (m.source_type === "yahoo") fetched = await fetchYahoo(m, net);
-      else if (m.source_type === "static") fetched = staticSeries(m, utcDate(now()));
+      if (m.source_type === "yahoo") {
+        if (yahooRateLimited) throw new Error("skipped: Yahoo is rate-limiting this run (HTTP 429)");
+        try {
+          fetched = await fetchYahoo(m, net);
+        } catch (e) {
+          if (e instanceof Error && e.message.startsWith("http 429")) yahooRateLimited = true;
+          throw e;
+        }
+      } else if (m.source_type === "static") fetched = staticSeries(m, utcDate(now()));
       else if (m.source_type === "manual") {
         throw new Error(
           `source unavailable for ${m.id}: manual source — enter price via the catalog page`,
@@ -285,7 +294,7 @@ export async function refreshPrices(
       price_usd: outcome.price,
       error: outcome.error,
     };
-    if (m.source_type === "yahoo" && i < active.length - 1) await net.sleep(300);
+    if (m.source_type === "yahoo" && !yahooRateLimited && i < active.length - 1) await net.sleep(300);
   }
 
   const finished = now();

@@ -110,16 +110,25 @@ export function Dashboard() {
 
 function LastRefreshLabel() {
   const summary = useAppStore((s) => s.lastRefreshSummary);
-  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  const materials = useAppStore((s) => s.materials);
+  const [checkedAt, setCheckedAt] = useState<string | null>(null);
   useEffect(() => {
-    if (!summary) getLastRefreshTime().then(setUpdatedAt).catch(() => {});
+    if (!summary) getLastRefreshTime().then(setCheckedAt).catch(() => {});
   }, [summary]);
   if (!summary) {
-    return (
-      <span>
-        {updatedAt ? `Prices updated: ${new Date(updatedAt).toLocaleString()}` : "No refresh yet"}
-      </span>
-    );
+    // When prices were last checked can be much later than the newest market
+    // data (e.g. when the source refuses requests), so show both.
+    const marketDates = materials
+      .filter((m) => m.material.source_type !== "static" && m.current_observed_at)
+      .map((m) => m.current_observed_at!)
+      .sort();
+    const failed = materials.filter((m) => !m.last_refresh_ok).length;
+    const parts = [
+      checkedAt && `Prices checked ${new Date(checkedAt).toLocaleString()}`,
+      marketDates.length > 0 && `market data through ${marketDates[marketDates.length - 1]}`,
+      failed > 0 && `${failed} not refreshed`,
+    ].filter(Boolean);
+    return <span>{parts.length > 0 ? parts.join(" · ") : "No refresh yet"}</span>;
   }
   const t = new Date(summary.finished_at);
   return (
