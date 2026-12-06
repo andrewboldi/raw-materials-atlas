@@ -25,6 +25,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "worker/src"],
   "exclude": ["node_modules", "dist", "src-tauri"]
 }

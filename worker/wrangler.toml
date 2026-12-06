@@ -1,0 +1,14 @@
+# Live prices for the website: a cron run fetches the latest daily closes into
+# D1, and GET /prices serves them. Deploy with `pnpm worker:deploy`.
+name = "raw-materials-atlas-prices"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+[triggers]
+# Empty until a test request shows Yahoo answers Cloudflare; then "*/15 * * * *".
+crons = []
+
+[[d1_databases]]
+binding = "DB"
+database_name = "raw-materials-atlas"
+database_id = "TO_BE_FILLED_BY_d1_create"
